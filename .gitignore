@@ -1,0 +1,10 @@
+__pycache__/
+.DS_Store
+.venv/
+.vscode/
+*_extdep/
+*.pyc
+Build/
+Conf/
+EDK2/
+tags/
