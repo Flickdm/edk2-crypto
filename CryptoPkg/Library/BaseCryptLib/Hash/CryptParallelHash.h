@@ -21,14 +21,11 @@ and related or neighboring rights to the source code in this file.
 http://creativecommons.org/publicdomain/zero/1.0/
 **/
 
-#ifndef CRYPT_PARALLEL_HASH_H_
-#define CRYPT_PARALLEL_HASH_H_
+#pragma once
 
 #include "InternalCryptLib.h"
 
 #define KECCAK1600_WIDTH  1600
-
-typedef UINT64 uint64_t;
 
 //
 // This struct referring to m_sha3.c from opessl and modified its type name.
@@ -228,5 +225,3 @@ EFIAPI
 DispatchBlockToAp (
   VOID
   );
-
-#endif // CRYPT_PARALLEL_HASH_H_

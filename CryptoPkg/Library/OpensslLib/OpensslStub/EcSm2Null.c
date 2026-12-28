@@ -2,6 +2,7 @@
   Null implementation of EC and SM2 functions called by BaseCryptLib.
 
   Copyright (c) 2022, Intel Corporation. All rights reserved.<BR>
+  Copyright (c) 2026, Arm Limited. All rights reserved.
   SPDX-License-Identifier: BSD-2-Clause-Patent
 
 **/
@@ -74,6 +75,45 @@ EC_GROUP_new_by_curve_name (
 {
   ASSERT (FALSE);
   return NULL;
+}
+
+EC_GROUP *
+EC_GROUP_new_curve_GFp (
+  const BIGNUM  *p,
+  const BIGNUM  *a,
+  const BIGNUM  *b,
+  BN_CTX        *ctx
+  )
+{
+  ASSERT (FALSE);
+  return NULL;
+}
+
+int
+EC_GROUP_set_generator (
+  EC_GROUP        *group,
+  const EC_POINT  *generator,
+  const BIGNUM    *order,
+  const BIGNUM    *cofactor
+  )
+{
+  ASSERT (FALSE);
+  return 0;
+}
+
+int
+EC_POINTs_mul (
+  const EC_GROUP  *group,
+  EC_POINT        *r,
+  const BIGNUM    *scalar,
+  size_t          num,
+  const EC_POINT  *points[],
+  const BIGNUM    *scalars[],
+  BN_CTX          *ctx
+  )
+{
+  ASSERT (FALSE);
+  return 0;
 }
 
 EC_POINT *
@@ -377,6 +417,27 @@ ECDSA_do_verify (
   int                  dgst_len,
   const ECDSA_SIG      *sig,
   EC_KEY               *eckey
+  )
+{
+  ASSERT (FALSE);
+  return -1;
+}
+
+ECDSA_SIG *
+d2i_ECDSA_SIG (
+  ECDSA_SIG            **psig,
+  const unsigned char  **ppin,
+  long                 len
+  )
+{
+  ASSERT (FALSE);
+  return NULL;
+}
+
+int
+i2d_ECDSA_SIG (
+  const ECDSA_SIG  *sig,
+  unsigned char    **ppout
   )
 {
   ASSERT (FALSE);

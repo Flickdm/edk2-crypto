@@ -89,15 +89,15 @@ X509ConstructCertificate (
 
   mbedtls_x509_crt_init (MbedTlsCert);
 
-  *SingleX509Cert = (UINT8 *)(VOID *)MbedTlsCert;
-  Ret             = mbedtls_x509_crt_parse_der (MbedTlsCert, Cert, CertSize);
-  if (Ret == 0) {
-    return TRUE;
-  } else {
+  Ret = mbedtls_x509_crt_parse_der (MbedTlsCert, Cert, CertSize);
+  if (Ret != 0) {
     mbedtls_x509_crt_free (MbedTlsCert);
     FreePool (MbedTlsCert);
     return FALSE;
   }
+
+  *SingleX509Cert = (UINT8 *)(VOID *)MbedTlsCert;
+  return TRUE;
 }
 
 /**
@@ -158,6 +158,7 @@ X509ConstructCertificateStackV (
 
     CertSize = VA_ARG (Args, UINTN);
     if (CertSize == 0) {
+      Ret = -1;
       break;
     }
 
@@ -252,6 +253,7 @@ X509StackFree (
   }
 
   mbedtls_x509_crt_free (X509Stack);
+  FreePool (X509Stack);
 }
 
 /**
@@ -621,6 +623,10 @@ RsaGetPublicKeyFromX509 (
   mbedtls_rsa_context  *Rsa;
   INT32                Ret;
 
+  if ((Cert == NULL) || (RsaContext == NULL)) {
+    return FALSE;
+  }
+
   mbedtls_x509_crt_init (&Crt);
 
   if (mbedtls_x509_crt_parse_der (&Crt, Cert, CertSize) != 0) {
@@ -673,6 +679,62 @@ EcGetPublicKeyFromX509 (
   IN CONST UINT8  *Cert,
   IN UINTN        CertSize,
   OUT VOID        **EcContext
+  )
+{
+  ASSERT (FALSE);
+  return FALSE;
+}
+
+/**
+  Retrieve the Ed-DSA Public Key from one DER-encoded X509 certificate.
+
+  @param[in]  Cert         Pointer to the DER-encoded X509 certificate.
+  @param[in]  CertSize     Size of the X509 certificate in bytes.
+  @param[out] EdDsaContext Pointer to new-generated Ed DSA context which contain the retrieved
+  Ed-Dsa public key component. Use EdDsaFree() function to free the
+  resource.
+
+  If Cert is NULL, then return FALSE.
+  If EdDsaContext is NULL, then return FALSE.
+
+  @retval  TRUE   EdDsa Public Key was retrieved successfully.
+  @retval  FALSE  Fail to retrieve EdDsa public key from X509 certificate.
+
+**/
+BOOLEAN
+EFIAPI
+EdDsaGetPublicKeyFromX509 (
+  IN   CONST UINT8  *Cert,
+  IN   UINTN        CertSize,
+  OUT  VOID         **EdDsaContext
+  )
+{
+  ASSERT (FALSE);
+  return FALSE;
+}
+
+/**
+  Retrieve the ML-DSA Public Key from one DER-encoded X509 certificate.
+
+  @param[in]  Cert          Pointer to the DER-encoded X509 certificate.
+  @param[in]  CertSize      Size of the X509 certificate in bytes.
+  @param[out] MlDsaContext  Pointer to new-generated ML-DSA context which contain the retrieved
+                            ML-DSA public key component. Use MlDsaFree() function to free the
+                            resource.
+
+  If Cert is NULL, then return FALSE.
+  If MlDsaContext is NULL, then return FALSE.
+
+  @retval  TRUE   ML-DSA Public Key was retrieved successfully.
+  @retval  FALSE  Fail to retrieve ML-DSA public key from X509 certificate.
+
+**/
+BOOLEAN
+EFIAPI
+MlDsaGetPublicKeyFromX509 (
+  IN   CONST UINT8  *Cert,
+  IN   UINTN        CertSize,
+  OUT  VOID         **MlDsaContext
   )
 {
   ASSERT (FALSE);
@@ -1945,4 +2007,32 @@ X509FormatDateTime (
   Tm->sec = (DateTimeStr[12] - '0') * 10 + (DateTimeStr[13] - '0') * 1;
 
   return TRUE;
+}
+
+/**
+  Retrieve the SLH-DSA Public Key from one DER-encoded X509 certificate.
+
+  @param[in]  Cert           Pointer to the DER-encoded X509 certificate.
+  @param[in]  CertSize       Size of the X509 certificate in bytes.
+  @param[out] SlhDsaContext  Pointer to new-generated SLH-DSA context which contain the retrieved
+                             SLH-DSA public key component. Use SlhDsaFree() function to free the
+                             resource.
+
+  If Cert is NULL, then return FALSE.
+  If SlhDsaContext is NULL, then return FALSE.
+
+  @retval  TRUE   SLH-DSA Public Key was retrieved successfully.
+  @retval  FALSE  Fail to retrieve SLH-DSA public key from X509 certificate.
+
+**/
+BOOLEAN
+EFIAPI
+SlhDsaGetPublicKeyFromX509 (
+  IN   CONST UINT8  *Cert,
+  IN   UINTN        CertSize,
+  OUT  VOID         **SlhDsaContext
+  )
+{
+  ASSERT (FALSE);
+  return FALSE;
 }
