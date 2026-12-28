@@ -24,6 +24,7 @@
   Private
   Library/Include
   Library/OpensslLib/openssl
+  Library/OpensslLib/OpensslGen
   Library/OpensslLib/openssl/include
   Library/OpensslLib/openssl/providers/common/include
   Library/OpensslLib/openssl/providers/fips/include
