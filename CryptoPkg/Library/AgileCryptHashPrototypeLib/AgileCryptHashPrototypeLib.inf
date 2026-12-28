@@ -1,0 +1,32 @@
+## @file
+#  Opt-in AgileCryptLib hash prototype.
+#
+#  Copyright (c) Microsoft Corporation.
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = AgileCryptHashPrototypeLib
+  FILE_GUID      = 3F451D2A-463E-41C4-836C-1A362B407582
+  MODULE_TYPE    = UEFI_APPLICATION
+  VERSION_STRING = 0.1
+  LIBRARY_CLASS  = AgileCryptLib|UEFI_APPLICATION
+
+[Sources]
+  AgileHash.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  CryptoPkg/CryptoPkg.dec
+
+[LibraryClasses]
+  BaseCryptLib
+  BaseMemoryLib
+  MemoryAllocationLib
+
+[Guids]
+  gEfiHashAlgorithmSha256Guid
+  gEfiHashAlgorithmSha384Guid
+  gEfiHashAlgorithmSha512Guid
+  gAgileCryptHashAlgorithmSm3Guid
