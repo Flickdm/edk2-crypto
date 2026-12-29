@@ -1,6 +1,7 @@
 # AgileCryptLib OpenSSL source instance
 
-This instance implements streaming and one-shot hashes.
+This instance implements streaming and one-shot hashes plus CMS and Authenticode
+verification.
 It calls OpenSSL directly and does not depend on BaseCryptLib. The public
 AgileCryptLib contract exposes no OpenSSL types and can be implemented by a
 different provider. The library instance is available to host applications and
@@ -12,6 +13,10 @@ instance.
 
 SHA-1 is available for legacy signatures when the SHA-1 hash interfaces are
 enabled. It is not recommended for new signatures.
+
+`AgileCryptAuthenticodeVerify` checks the PE image digest and then calls
+`AgileCryptCmsVerify`; Authenticode callers must use that wrapper rather than
+calling CMS verification directly.
 
 In an EDK II build environment where this CryptoPkg takes precedence over
 stock CryptoPkg, build and run the host tests with:

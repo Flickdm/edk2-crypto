@@ -14,7 +14,10 @@
   LIBRARY_CLASS  = AgileCryptLib|HOST_APPLICATION DXE_DRIVER
 
 [Sources]
+  AgileAuthenticode.c
+  AgileCms.c
   AgileHash.c
+  AgileVerifyInternal.h
 
 [Packages]
   MdePkg/MdePkg.dec

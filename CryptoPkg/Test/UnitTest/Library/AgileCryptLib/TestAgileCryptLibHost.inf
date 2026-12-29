@@ -14,6 +14,7 @@
 
 [Sources]
   AgileCryptHashTests.c
+  AgileCryptVerifyTests.c
 
 [Packages]
   MdePkg/MdePkg.dec

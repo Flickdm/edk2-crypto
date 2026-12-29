@@ -16,6 +16,11 @@
 #define UNIT_TEST_NAME     "AgileCryptLib host unit tests"
 #define UNIT_TEST_VERSION  "0.1"
 
+EFI_STATUS
+AddAgileCryptVerifyTests (
+  IN UNIT_TEST_FRAMEWORK_HANDLE  Framework
+  );
+
 STATIC CONST UINT8  mSha256Abc[] = {
   0xba, 0x78, 0x16, 0xbf, 0x8f, 0x01, 0xcf, 0xea, 0x41, 0x41, 0x40, 0xde, 0x5d, 0xae, 0x22, 0x23,
   0xb0, 0x03, 0x61, 0xa3, 0x96, 0x17, 0x7a, 0x9c, 0xb4, 0x10, 0xff, 0x61, 0xf2, 0x00, 0x15, 0xad
@@ -140,6 +145,11 @@ main (
  #ifndef DISABLE_SHA1_DEPRECATED_INTERFACES
   AddTestCase (HashSuite, "HashAll computes legacy SHA-1", "Sha1", TestHashAllSha1, NULL, NULL, NULL);
  #endif
+
+  Status = AddAgileCryptVerifyTests (Framework);
+  if (EFI_ERROR (Status)) {
+    goto Done;
+  }
 
   Status = RunAllTestSuites (Framework);
 

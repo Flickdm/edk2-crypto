@@ -541,8 +541,8 @@ AgileCryptAeadDecrypt (
   and signature algorithms are taken from SignedData. Certificate validity
   periods and key-usage purposes are not checked.
 
-  @param[in]  SignedData          DER-encoded CMS ContentInfo of type
-                                  SignedData.
+  @param[in]  SignedData          DER-encoded CMS or PKCS#7 ContentInfo of
+                                  type SignedData, or bare PKCS#7 SignedData.
   @param[in]  SignedDataSize      Size of SignedData in bytes.
   @param[in]  DetachedContent     Signed content for a detached SignedData.
                                   Must be NULL for an attached SignedData.
@@ -551,7 +551,7 @@ AgileCryptAeadDecrypt (
   @param[out] AttachedContent     Optional. For an attached SignedData,
                                   receives a copy of the signed content.
                                   Release it with AgileCryptFree. Set to NULL
-                                  for a detached SignedData.
+                                  for a detached or empty SignedData.
   @param[out] AttachedContentSize Optional. Receives the size of
                                   *AttachedContent. Required if
                                   AttachedContent is not NULL.
@@ -694,6 +694,7 @@ AgileCryptCmsDecrypt (
   @retval EFI_INVALID_PARAMETER  A required pointer is NULL or AuthData is not
                                  Authenticode SignedData.
   @retval EFI_UNSUPPORTED        The digest algorithm is not supported.
+  @retval EFI_OUT_OF_RESOURCES   Memory allocation failed.
 **/
 EFI_STATUS
 EFIAPI
