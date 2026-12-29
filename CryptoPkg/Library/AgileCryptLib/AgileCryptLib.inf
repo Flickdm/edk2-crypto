@@ -17,6 +17,9 @@
   AgileAuthenticode.c
   AgileCms.c
   AgileHash.c
+  AgileInfo.c
+  AgileInfoCapabilities.c
+  AgileUnsupported.c
   AgileX509.c
   AgileVerifyInternal.h
 

@@ -15,10 +15,12 @@
 [Sources]
   AgileCryptHashTests.c
   AgileCryptVerifyTests.c
+  AgileSignatureFixtures.h
 
 [Packages]
   MdePkg/MdePkg.dec
   CryptoPkg/CryptoPkg.dec
+  UnitTestFrameworkPkg/UnitTestFrameworkPkg.dec
 
 [LibraryClasses]
   AgileCryptLib
@@ -28,9 +30,11 @@
   DebugLib
   MemoryAllocationLib
   OpensslLib
-  UnitTestLib
+  CmockaLib
 
 [Guids]
   gEfiHashAlgorithmSha1Guid
   gEfiHashAlgorithmSha256Guid
   gEfiHashAlgorithmSha384Guid
+  gEfiHashAlgorithmSha512Guid
+  gAgileCryptHashAlgorithmSm3Guid

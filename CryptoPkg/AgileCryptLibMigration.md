@@ -24,6 +24,22 @@ and CMS and Authenticode verification in host tests. It does not provide a
 production library instance, add OneCrypto, or change existing firmware
 library bindings.
 
+## Inspecting the provider
+
+Because the implementation is opaque, callers can query it:
+
+- `AgileCryptGetProviderVersionString` returns a diagnostic identification
+  string. Do not base policy on it.
+- `AgileCryptGetOperations` returns an `AGILE_CRYPT_OP_*` bitmask of available
+  operations. A set bit does not mean every algorithm or signature profile is
+  accepted, and individual calls can still return `EFI_UNSUPPORTED`.
+- `AgileCryptGetOperationCapabilities` returns the OID set for one operation.
+  The OIDs are unordered and do not describe combinations of algorithms or
+  replace platform policy.
+- `AgileCryptGetHashAlgorithms` enumerates the hash GUIDs accepted by the hash
+  APIs, using `EFI_BUFFER_TOO_SMALL` sizing.
+
+Use these to fail early or report diagnostics, not in place of platform policy.
 For Authenticode, use `AgileCryptAuthenticodeVerify`: it validates the image
 digest before invoking CMS verification. `AgileCryptCmsGetCertificateByTbsDigest`
 resolves certificate-hash database entries to embedded certificates; the

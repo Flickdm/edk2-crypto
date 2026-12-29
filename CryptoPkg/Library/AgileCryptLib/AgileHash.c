@@ -77,6 +77,82 @@ AllocateHashContext (
   return Context;
 }
 
+STATIC
+EFI_STATUS
+IsHashMethodAvailable (
+  IN  CONST HASH_METHOD  *Method,
+  OUT BOOLEAN            *Available
+  )
+{
+  EVP_MD_CTX  *Context;
+  EFI_STATUS  Status;
+
+  *Available = FALSE;
+
+  Context = EVP_MD_CTX_new ();
+  if (Context == NULL) {
+    return EFI_OUT_OF_RESOURCES;
+  }
+
+  ERR_clear_error ();
+  if (EVP_DigestInit_ex (Context, Method->GetDigest (), NULL) == 1) {
+    Status = EFI_SUCCESS;
+  } else {
+    Status = EFI_UNSUPPORTED;
+  }
+
+  if (!EFI_ERROR (Status)) {
+    *Available = TRUE;
+  }
+
+  ERR_clear_error ();
+  EVP_MD_CTX_free (Context);
+  return Status;
+}
+
+EFI_STATUS
+EFIAPI
+AgileCryptGetHashAlgorithms (
+  OUT    EFI_GUID  *Algorithms OPTIONAL,
+  IN OUT UINTN     *AlgorithmCount
+  )
+{
+  UINTN    Index;
+  UINTN    Capacity;
+  UINTN    SupportedCount;
+  EFI_STATUS Status;
+  BOOLEAN  Available[ARRAY_SIZE (mHashMethods)];
+
+  if (AlgorithmCount == NULL) {
+    return EFI_INVALID_PARAMETER;
+  }
+
+  for (Index = 0, SupportedCount = 0; Index < ARRAY_SIZE (mHashMethods); Index++) {
+    Status = IsHashMethodAvailable (&mHashMethods[Index], &Available[Index]);
+    if (EFI_ERROR (Status) && (Status != EFI_UNSUPPORTED)) {
+      return Status;
+    }
+
+    if (Available[Index]) {
+      SupportedCount++;
+    }
+  }
+
+  Capacity        = (Algorithms == NULL) ? 0 : *AlgorithmCount;
+  *AlgorithmCount = SupportedCount;
+  if (Capacity < SupportedCount) {
+    return EFI_BUFFER_TOO_SMALL;
+  }
+
+  for (Index = 0, SupportedCount = 0; Index < ARRAY_SIZE (mHashMethods); Index++) {
+    if (Available[Index]) {
+      CopyMem (&Algorithms[SupportedCount++], mHashMethods[Index].Guid, sizeof (EFI_GUID));
+    }
+  }
+
+  return EFI_SUCCESS;
+}
+
 EFI_STATUS
 EFIAPI
 AgileCryptHashGetDigestSize (
