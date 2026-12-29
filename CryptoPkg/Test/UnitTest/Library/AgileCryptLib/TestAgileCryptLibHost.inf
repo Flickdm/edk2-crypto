@@ -1,5 +1,5 @@
 ## @file
-#  UEFI application for checking the AgileCryptLib hash prototype.
+#  Host-based unit tests for the AgileCryptLib source prototype.
 #
 #  Copyright (c) Microsoft Corporation.
 #  SPDX-License-Identifier: BSD-2-Clause-Patent
@@ -7,14 +7,13 @@
 
 [Defines]
   INF_VERSION    = 0x00010005
-  BASE_NAME      = AgileCryptHashSmokeTest
+  BASE_NAME      = AgileCryptLibUnitTestHost
   FILE_GUID      = 85AB18CF-AFB4-46D3-BD3E-C433A578CBE2
-  MODULE_TYPE    = UEFI_APPLICATION
+  MODULE_TYPE    = HOST_APPLICATION
   VERSION_STRING = 0.1
-  ENTRY_POINT    = AgileCryptHashSmokeTest
 
 [Sources]
-  AgileCryptHashSmokeTest.c
+  AgileCryptHashTests.c
 
 [Packages]
   MdePkg/MdePkg.dec
@@ -22,9 +21,15 @@
 
 [LibraryClasses]
   AgileCryptLib
+  BaseCryptLib
+  BaseLib
   BaseMemoryLib
-  UefiApplicationEntryPoint
+  DebugLib
+  MemoryAllocationLib
+  OpensslLib
+  UnitTestLib
 
 [Guids]
+  gEfiHashAlgorithmSha1Guid
   gEfiHashAlgorithmSha256Guid
   gEfiHashAlgorithmSha384Guid

@@ -19,8 +19,10 @@ the library instance in its DSC.
   Firmware callers use `AgileCryptLibOnOneCrypto` to reach the binary through
   the later OneCrypto v2 protocol. This header does not define that ABI.
 
-This draft defines the contract only. It does not provide a production library
-instance, add OneCrypto, or change any existing library bindings.
+The [source prototype](Library/AgileCryptLib/Readme.md) supports hash operations
+in host tests. It does not provide a
+production library instance, add OneCrypto, or change existing firmware
+library bindings.
 
 ## Reading the migration map
 

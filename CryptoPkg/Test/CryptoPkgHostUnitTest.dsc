@@ -52,6 +52,11 @@
     <LibraryClasses>
       OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibFullAccel.inf
   }
+  CryptoPkg/Test/UnitTest/Library/AgileCryptLib/TestAgileCryptLibHost.inf {
+    <LibraryClasses>
+      AgileCryptLib|CryptoPkg/Library/AgileCryptLib/AgileCryptLib.inf
+      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibFull.inf
+  }
 !endif
 
 !if $(CRYPTO_TEST_TYPE) IN "MBEDTLS"
