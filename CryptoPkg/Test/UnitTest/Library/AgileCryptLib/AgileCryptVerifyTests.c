@@ -202,8 +202,12 @@ TestAuthenticode (
   AGILE_CRYPT_VERIFY_OPTIONS     Options = { AGILE_CRYPT_VERIFY_OPTIONS_REVISION, NULL, 1 };
   AGILE_CRYPT_CERTIFICATE_CHAIN  *Chain;
   CONST AGILE_CRYPT_CERTIFICATE  *Last;
+  AGILE_CRYPT_CERTIFICATE        Resolved;
+  AGILE_CRYPT_CERTIFICATE_CACHE  *Cache;
   EFI_GUID                       Algorithm;
   UINT8                          BadDigest[SHA256_DIGEST_SIZE];
+  UINT8                          TbsDigest[SHA256_DIGEST_SIZE];
+  UINTN                          TbsDigestSize;
   UINTN                          Index;
 
   for (Index = 0; Index < ARRAY_SIZE (Cases); Index++) {
@@ -213,6 +217,7 @@ TestAuthenticode (
       EFI_SUCCESS
       );
     UT_ASSERT_TRUE (CompareGuid (&Algorithm, Cases[Index].Algorithm));
+      Cache = NULL;
     UT_ASSERT_STATUS_EQUAL (
       AgileCryptAuthenticodeVerify (
         Cases[Index].Data,
@@ -226,6 +231,74 @@ TestAuthenticode (
       );
     UT_ASSERT_NOT_NULL (Chain);
     UT_ASSERT_TRUE (Chain->CertificateCount > 1);
+      TbsDigestSize = sizeof (TbsDigest) - 1;
+      UT_ASSERT_STATUS_EQUAL (
+        AgileCryptX509GetTbsDigest (
+          &Chain->Certificates[0],
+          &gEfiHashAlgorithmSha256Guid,
+          TbsDigest,
+          &TbsDigestSize
+          ),
+        EFI_BUFFER_TOO_SMALL
+        );
+      UT_ASSERT_EQUAL (TbsDigestSize, sizeof (TbsDigest));
+      TbsDigestSize = sizeof (TbsDigest);
+      UT_ASSERT_STATUS_EQUAL (
+        AgileCryptX509GetTbsDigest (
+          &Chain->Certificates[0],
+          &gEfiHashAlgorithmSha256Guid,
+          TbsDigest,
+          &TbsDigestSize
+          ),
+        EFI_SUCCESS
+        );
+      UT_ASSERT_EQUAL (TbsDigestSize, sizeof (TbsDigest));
+      UT_ASSERT_STATUS_EQUAL (
+        AgileCryptCmsGetCertificateByTbsDigest (
+          &Cache,
+          Cases[Index].Data,
+          Cases[Index].DataSize,
+          &gEfiHashAlgorithmSha256Guid,
+          TbsDigest,
+          TbsDigestSize,
+          &Resolved
+          ),
+        EFI_SUCCESS
+        );
+      UT_ASSERT_EQUAL (Resolved.Size, Chain->Certificates[0].Size);
+      UT_ASSERT_MEM_EQUAL (Resolved.Data, Chain->Certificates[0].Data, Resolved.Size);
+      AgileCryptFree ((VOID *)Resolved.Data);
+
+      UT_ASSERT_STATUS_EQUAL (
+        AgileCryptCmsGetCertificateByTbsDigest (
+          &Cache,
+          Cases[Index].Data,
+          Cases[Index].DataSize - 1,
+          &gEfiHashAlgorithmSha256Guid,
+          TbsDigest,
+          TbsDigestSize,
+          &Resolved
+          ),
+        EFI_INVALID_PARAMETER
+        );
+      UT_ASSERT_TRUE (Resolved.Data == NULL);
+
+      TbsDigest[0] ^= 1;
+      UT_ASSERT_STATUS_EQUAL (
+        AgileCryptCmsGetCertificateByTbsDigest (
+          &Cache,
+          Cases[Index].Data,
+          Cases[Index].DataSize,
+          &gEfiHashAlgorithmSha256Guid,
+          TbsDigest,
+          TbsDigestSize,
+          &Resolved
+          ),
+        EFI_NOT_FOUND
+        );
+      UT_ASSERT_TRUE (Resolved.Data == NULL);
+      TbsDigest[0] ^= 1;
+      AgileCryptFreeCertificateCache (Cache);
     Last = &Chain->Certificates[Chain->CertificateCount - 1];
     UT_ASSERT_EQUAL (Last->Size, Cases[Index].Anchor.Size);
     UT_ASSERT_MEM_EQUAL (Last->Data, Cases[Index].Anchor.Data, Last->Size);

@@ -89,6 +89,11 @@ typedef struct _AGILE_CRYPT_HASH_CONTEXT AGILE_CRYPT_HASH_CONTEXT;
 ///
 typedef struct _AGILE_CRYPT_HMAC_CONTEXT AGILE_CRYPT_HMAC_CONTEXT;
 
+///
+/// Opaque cache for certificate lookups within one immutable SignedData object.
+///
+typedef struct _AGILE_CRYPT_CERTIFICATE_CACHE AGILE_CRYPT_CERTIFICATE_CACHE;
+
 // =============================================================================
 // Hash
 //
@@ -590,6 +595,51 @@ AgileCryptCmsVerify (
   OUT AGILE_CRYPT_CERTIFICATE_CHAIN     **SignerChain         OPTIONAL
   );
 
+/**
+  Find an embedded certificate by the digest of its DER TBSCertificate.
+
+  This supports X.509 hash entries in Secure Boot signature databases. It
+  extracts certificates from SignedData but does not establish trust.
+
+  @param[in]  SignedData       DER-encoded CMS or PKCS#7 SignedData.
+  @param[in]  SignedDataSize   Size of SignedData in bytes.
+  @param[in,out] Cache         Optional per-SignedData cache. Reuse it only
+                               with the same immutable SignedData buffer.
+  @param[in]  HashAlgorithm    Hash algorithm used by the database entry.
+  @param[in]  TbsDigest        Expected TBSCertificate digest.
+  @param[in]  TbsDigestSize    Size of TbsDigest.
+  @param[out] Certificate      Receives the matching DER certificate. Release
+                               Certificate->Data with AgileCryptFree.
+
+  @retval EFI_SUCCESS            A matching certificate was found.
+  @retval EFI_INVALID_PARAMETER  A required pointer is NULL or input is invalid.
+  @retval EFI_NOT_FOUND          No embedded certificate matches TbsDigest.
+  @retval EFI_UNSUPPORTED        HashAlgorithm is unsupported.
+  @retval EFI_OUT_OF_RESOURCES   Allocation failed.
+**/
+EFI_STATUS
+EFIAPI
+AgileCryptCmsGetCertificateByTbsDigest (
+  IN OUT AGILE_CRYPT_CERTIFICATE_CACHE  **Cache  OPTIONAL,
+  IN  CONST VOID                   *SignedData,
+  IN  UINTN                        SignedDataSize,
+  IN  CONST EFI_GUID               *HashAlgorithm,
+  IN  CONST VOID                   *TbsDigest,
+  IN  UINTN                        TbsDigestSize,
+  OUT AGILE_CRYPT_CERTIFICATE      *Certificate
+  );
+
+/**
+  Release a cache created by AgileCryptCmsGetCertificateByTbsDigest.
+
+  @param[in] Cache  Cache to release. NULL is allowed.
+**/
+VOID
+EFIAPI
+AgileCryptFreeCertificateCache (
+  IN AGILE_CRYPT_CERTIFICATE_CACHE  *Cache  OPTIONAL
+  );
+
 // =============================================================================
 // CMS enveloped data
 //
@@ -802,7 +852,7 @@ EFIAPI
 AgileCryptX509GetTbsDigest (
   IN     CONST AGILE_CRYPT_CERTIFICATE  *Certificate,
   IN     CONST EFI_GUID                 *HashAlgorithm,
-  OUT    VOID                           *Digest      OPTIONAL,
+  OUT    VOID                           *Digest,
   IN OUT UINTN                          *DigestSize
   );
 

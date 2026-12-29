@@ -20,6 +20,15 @@
 
 #include "AgileVerifyInternal.h"
 
+#define AGILE_CERTIFICATE_CACHE_SIGNATURE  SIGNATURE_32 ('A', 'C', 'C', '1')
+
+struct _AGILE_CRYPT_CERTIFICATE_CACHE {
+  UINT32         Signature;
+  CONST VOID     *SignedData;
+  UINTN          SignedDataSize;
+  PKCS7          *Pkcs7;
+};
+
 EFI_STATUS
 AgileVerifyError (
   IN EFI_STATUS  DefaultStatus
@@ -478,4 +487,183 @@ Done:
   CMS_ContentInfo_free (Cms);
   ERR_clear_error ();
   return Status;
+}
+
+EFI_STATUS
+EFIAPI
+AgileCryptCmsGetCertificateByTbsDigest (
+  IN OUT AGILE_CRYPT_CERTIFICATE_CACHE  **Cache OPTIONAL,
+  IN  CONST VOID               *SignedData,
+  IN  UINTN                    SignedDataSize,
+  IN  CONST EFI_GUID           *HashAlgorithm,
+  IN  CONST VOID               *TbsDigest,
+  IN  UINTN                    TbsDigestSize,
+  OUT AGILE_CRYPT_CERTIFICATE  *Certificate
+  )
+{
+  EFI_STATUS                   Status;
+  CONST UINT8                  *Cursor;
+  PKCS7                        *Pkcs7;
+  AGILE_CRYPT_CERTIFICATE_CACHE  *CacheEntry;
+  STACK_OF (X509)              *Certificates;
+  X509                         *X509Cert;
+  UINT8                        *EncodedCert;
+  UINT8                        *EncodedCursor;
+  UINT8                        *CalculatedDigest;
+  CONST UINT8                  *End;
+  AGILE_CRYPT_CERTIFICATE      Candidate;
+  UINTN                        RequiredDigestSize;
+  UINTN                        Index;
+  int                          EncodedSize;
+  BOOLEAN                      FreePkcs7;
+
+  if (Certificate == NULL) {
+    return EFI_INVALID_PARAMETER;
+  }
+
+  Certificate->Data = NULL;
+  Certificate->Size = 0;
+  if ((SignedData == NULL) || (SignedDataSize == 0) || (SignedDataSize > LONG_MAX) ||
+      (HashAlgorithm == NULL) || (TbsDigest == NULL) || (TbsDigestSize == 0))
+  {
+    return EFI_INVALID_PARAMETER;
+  }
+
+  Status = AgileCryptHashGetDigestSize (HashAlgorithm, &RequiredDigestSize);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  if (TbsDigestSize != RequiredDigestSize) {
+    return EFI_INVALID_PARAMETER;
+  }
+
+  Cursor = SignedData;
+  End    = Cursor + SignedDataSize;
+  Pkcs7 = NULL;
+  FreePkcs7 = TRUE;
+  if ((Cache != NULL) && (*Cache != NULL)) {
+    CacheEntry = *Cache;
+    if ((CacheEntry->Signature != AGILE_CERTIFICATE_CACHE_SIGNATURE) ||
+        (CacheEntry->SignedData != SignedData) || (CacheEntry->SignedDataSize != SignedDataSize))
+    {
+      return EFI_INVALID_PARAMETER;
+    }
+
+    Pkcs7     = CacheEntry->Pkcs7;
+    FreePkcs7 = FALSE;
+  } else {
+    ERR_clear_error ();
+    Pkcs7 = d2i_PKCS7 (NULL, &Cursor, (long)SignedDataSize);
+    if ((Pkcs7 == NULL) || (Cursor > End) || ((UINTN)(End - Cursor) > 7) ||
+        (((UINTN)(End - Cursor) != 0) && !IsZeroBuffer (Cursor, (UINTN)(End - Cursor))) ||
+        !PKCS7_type_is_signed (Pkcs7) || (Pkcs7->d.sign == NULL))
+    {
+      Status = AgileVerifyError (EFI_INVALID_PARAMETER);
+      goto Done;
+    }
+
+    if (Cache != NULL) {
+      CacheEntry = AllocateZeroPool (sizeof (*CacheEntry));
+      if (CacheEntry == NULL) {
+        Status = EFI_OUT_OF_RESOURCES;
+        goto Done;
+      }
+
+      CacheEntry->Signature     = AGILE_CERTIFICATE_CACHE_SIGNATURE;
+      CacheEntry->SignedData    = SignedData;
+      CacheEntry->SignedDataSize = SignedDataSize;
+      CacheEntry->Pkcs7         = Pkcs7;
+      *Cache                    = CacheEntry;
+      FreePkcs7                 = FALSE;
+    }
+  }
+
+  if (Pkcs7 == NULL) {
+    Status = EFI_INVALID_PARAMETER;
+    goto Done;
+  }
+
+  Status       = EFI_NOT_FOUND;
+  Certificates = Pkcs7->d.sign->cert;
+  if (Certificates == NULL) {
+    goto Done;
+  }
+
+  CalculatedDigest = AllocatePool (RequiredDigestSize);
+  if (CalculatedDigest == NULL) {
+    Status = EFI_OUT_OF_RESOURCES;
+    goto Done;
+  }
+
+  for (Index = 0; Index < (UINTN)sk_X509_num (Certificates); Index++) {
+    X509Cert   = sk_X509_value (Certificates, (int)Index);
+    EncodedSize = i2d_X509 (X509Cert, NULL);
+    if (EncodedSize <= 0) {
+      Status = AgileVerifyError (EFI_DEVICE_ERROR);
+      break;
+    }
+
+    EncodedCert = AllocatePool ((UINTN)EncodedSize);
+    if (EncodedCert == NULL) {
+      Status = EFI_OUT_OF_RESOURCES;
+      break;
+    }
+
+    EncodedCursor = EncodedCert;
+    if (i2d_X509 (X509Cert, &EncodedCursor) != EncodedSize) {
+      FreePool (EncodedCert);
+      Status = AgileVerifyError (EFI_DEVICE_ERROR);
+      break;
+    }
+
+    Candidate.Data = EncodedCert;
+    Candidate.Size = (UINTN)EncodedSize;
+    RequiredDigestSize = TbsDigestSize;
+    Status = AgileCryptX509GetTbsDigest (
+               &Candidate,
+               HashAlgorithm,
+               CalculatedDigest,
+               &RequiredDigestSize
+               );
+    if (EFI_ERROR (Status)) {
+      FreePool (EncodedCert);
+      break;
+    }
+
+    if (CompareMem (CalculatedDigest, TbsDigest, TbsDigestSize) == 0) {
+      Certificate->Data = EncodedCert;
+      Certificate->Size = (UINTN)EncodedSize;
+      Status            = EFI_SUCCESS;
+      break;
+    }
+
+    FreePool (EncodedCert);
+    Status = EFI_NOT_FOUND;
+  }
+
+  FreePool (CalculatedDigest);
+
+Done:
+  if (FreePkcs7) {
+    PKCS7_free (Pkcs7);
+  }
+
+  ERR_clear_error ();
+  return Status;
+}
+
+VOID
+EFIAPI
+AgileCryptFreeCertificateCache (
+  IN AGILE_CRYPT_CERTIFICATE_CACHE  *Cache OPTIONAL
+  )
+{
+  if (Cache != NULL) {
+    if (Cache->Signature == AGILE_CERTIFICATE_CACHE_SIGNATURE) {
+      PKCS7_free (Cache->Pkcs7);
+      Cache->Signature = 0;
+      FreePool (Cache);
+    }
+  }
 }

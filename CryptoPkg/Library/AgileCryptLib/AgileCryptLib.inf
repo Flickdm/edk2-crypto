@@ -17,6 +17,7 @@
   AgileAuthenticode.c
   AgileCms.c
   AgileHash.c
+  AgileX509.c
   AgileVerifyInternal.h
 
 [Packages]

@@ -1,7 +1,7 @@
 # AgileCryptLib OpenSSL source instance
 
-This instance implements streaming and one-shot hashes plus CMS and Authenticode
-verification.
+This instance implements streaming and one-shot hashes, CMS and Authenticode
+verification, and X.509 TBSCertificate digests.
 It calls OpenSSL directly and does not depend on BaseCryptLib. The public
 AgileCryptLib contract exposes no OpenSSL types and can be implemented by a
 different provider. The library instance is available to host applications and

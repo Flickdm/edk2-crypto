@@ -24,6 +24,11 @@ and CMS and Authenticode verification in host tests. It does not provide a
 production library instance, add OneCrypto, or change existing firmware
 library bindings.
 
+For Authenticode, use `AgileCryptAuthenticodeVerify`: it validates the image
+digest before invoking CMS verification. `AgileCryptCmsGetCertificateByTbsDigest`
+resolves certificate-hash database entries to embedded certificates; the
+returned certificate still must be verified against the supplied trust anchor.
+
 ## Reading the migration map
 
 A **call change** keeps the existing format or protocol. A **format change**
