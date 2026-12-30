@@ -1,0 +1,41 @@
+## @file
+#  OpenSSL-backed AgileCryptLib source instance.
+#
+#  Copyright (c) Microsoft Corporation.
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = AgileCryptLib
+  FILE_GUID      = 3F451D2A-463E-41C4-836C-1A362B407582
+  MODULE_TYPE    = BASE
+  VERSION_STRING = 0.1
+  LIBRARY_CLASS  = AgileCryptLib|HOST_APPLICATION DXE_DRIVER
+
+[Sources]
+  AgileAuthenticode.c
+  AgileCms.c
+  AgileHash.c
+  AgileInfo.c
+  AgileInfoCapabilities.c
+  AgileUnsupported.c
+  AgileX509.c
+  AgileVerifyInternal.h
+
+[Packages]
+  MdePkg/MdePkg.dec
+  CryptoPkg/CryptoPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  MemoryAllocationLib
+  OpensslLib
+
+[Guids]
+  gEfiHashAlgorithmSha1Guid
+  gEfiHashAlgorithmSha256Guid
+  gEfiHashAlgorithmSha384Guid
+  gEfiHashAlgorithmSha512Guid
+  gAgileCryptHashAlgorithmSm3Guid

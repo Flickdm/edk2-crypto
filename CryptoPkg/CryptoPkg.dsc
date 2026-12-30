@@ -333,13 +333,6 @@
 # available services.
 #
 !if $(CRYPTO_SERVICES) == TARGET_UNIT_TESTS
-[Components.X64]
-  CryptoPkg/Test/UnitTest/Library/AgileCryptLib/AgileCryptHashSmokeTest.inf {
-    <LibraryClasses>
-      AgileCryptLib|CryptoPkg/Library/AgileCryptHashPrototypeLib/AgileCryptHashPrototypeLib.inf
-      BaseCryptLib|CryptoPkg/Library/BaseCryptLib/BaseCryptLib.inf
-  }
-
 [Components.IA32, Components.X64, Components.AARCH64]
   #
   # Target based unit tests

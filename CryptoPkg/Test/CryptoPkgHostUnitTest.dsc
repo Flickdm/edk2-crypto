@@ -52,6 +52,11 @@
     <LibraryClasses>
       OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibFullAccel.inf
   }
+  CryptoPkg/Test/UnitTest/Library/AgileCryptLib/TestAgileCryptLibHost.inf {
+    <LibraryClasses>
+      AgileCryptLib|CryptoPkg/Library/AgileCryptLib/AgileCryptLib.inf
+      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibFull.inf
+  }
 !endif
 
 !if $(CRYPTO_TEST_TYPE) IN "MBEDTLS"
@@ -64,4 +69,7 @@
 !endif
 
 [BuildOptions]
+!if $(AGILE_TEST_DISABLE_SHA1) == TRUE
+  *_*_*_CC_FLAGS = -D DISABLE_SHA1_DEPRECATED_INTERFACES
+!endif
   *_*_*_CC_FLAGS = -D DISABLE_NEW_DEPRECATED_INTERFACES

@@ -17,6 +17,10 @@
   the agile replacement is a CMS-signed format verified with AgileCryptCmsVerify.
 
   Conventions:
+  - All library instances supply all entry points. For an unavailable
+    operation, status-returning calls return EFI_UNSUPPORTED, set allocated
+    output pointers to NULL and output lengths to zero, and do not modify
+    caller-owned data buffers. Freeing a NULL context is always safe.
   - EFI_UNSUPPORTED means the algorithm or encoding is not supported by this
     implementation. It is never used for a failed verification.
   - EFI_SECURITY_VIOLATION means a signature, MAC tag, or trust check failed.
@@ -88,6 +92,126 @@ typedef struct _AGILE_CRYPT_HASH_CONTEXT AGILE_CRYPT_HASH_CONTEXT;
 /// Opaque streaming HMAC context.
 ///
 typedef struct _AGILE_CRYPT_HMAC_CONTEXT AGILE_CRYPT_HMAC_CONTEXT;
+
+///
+/// Opaque cache for certificate lookups within one immutable SignedData object.
+///
+typedef struct _AGILE_CRYPT_CERTIFICATE_CACHE AGILE_CRYPT_CERTIFICATE_CACHE;
+
+// =============================================================================
+// Provider information
+// =============================================================================
+
+#define AGILE_CRYPT_OP_HASH                           BIT0
+#define AGILE_CRYPT_OP_HMAC                           BIT1
+#define AGILE_CRYPT_OP_HKDF                           BIT2
+#define AGILE_CRYPT_OP_PBKDF2                         BIT3
+#define AGILE_CRYPT_OP_RANDOM                         BIT4
+#define AGILE_CRYPT_OP_AEAD_ENCRYPT                   BIT5
+#define AGILE_CRYPT_OP_AEAD_DECRYPT                   BIT6
+#define AGILE_CRYPT_OP_CMS_VERIFY                     BIT7
+#define AGILE_CRYPT_OP_CMS_ENCRYPT                    BIT8
+#define AGILE_CRYPT_OP_CMS_DECRYPT                    BIT9
+#define AGILE_CRYPT_OP_AUTHENTICODE_GET_HASH          BIT10
+#define AGILE_CRYPT_OP_AUTHENTICODE_VERIFY            BIT11
+#define AGILE_CRYPT_OP_AUTHENTICODE_VERIFY_TIMESTAMP  BIT12
+#define AGILE_CRYPT_OP_X509_GET_TBS_DIGEST            BIT13
+#define AGILE_CRYPT_OP_X509_GET_COMMON_NAME            BIT14
+#define AGILE_CRYPT_OP_X509_CHECK_PUBLIC_KEY           BIT15
+
+/**
+  Copy the active provider's NUL-terminated ASCII identification and version.
+
+  This string is for diagnostics, not capability or policy decisions.
+
+  @param[out]    Buffer      Receives the string. NULL queries its size.
+  @param[in,out] BufferSize  Input capacity and output size in bytes, including
+                             the NUL terminator. Input is ignored if Buffer is NULL.
+
+  @retval EFI_SUCCESS            The string was copied.
+  @retval EFI_BUFFER_TOO_SMALL   Buffer is NULL or too small. The required
+                                 size was returned; no bytes were copied.
+  @retval EFI_INVALID_PARAMETER  BufferSize is NULL.
+**/
+EFI_STATUS
+EFIAPI
+AgileCryptGetProviderVersionString (
+  OUT    CHAR8  *Buffer OPTIONAL,
+  IN OUT UINTN  *BufferSize
+  );
+
+/**
+  Report the operations available in the active AgileCryptLib instance.
+
+  A set bit means the operation is available, not that it accepts every
+  algorithm, profile, or input. This does not express platform policy.
+  Callers must ignore bits they do not recognize.
+
+  @param[out] Operations  Receives the AGILE_CRYPT_OP_* bitmask.
+
+  @retval EFI_SUCCESS            The bitmask was returned.
+  @retval EFI_INVALID_PARAMETER  Operations is NULL.
+**/
+EFI_STATUS
+EFIAPI
+AgileCryptGetOperations (
+  OUT UINT64  *Operations
+  );
+
+///
+/// Provider algorithm identifier returned by AgileCryptGetOperationCapabilities.
+///
+typedef struct {
+  CONST CHAR8    *AlgorithmOid;
+  UINTN          AlgorithmOidSize;
+} AGILE_CRYPT_OP_CAPABILITY;
+
+/**
+  Enumerate the algorithm OIDs accepted by a supported operation.
+
+  The result is allocated by the provider and released with AgileCryptFree.
+  The OID order is unspecified. A set of OIDs describes the provider, not
+  platform policy or combinations of multiple algorithms.
+
+  @param[in]  Operation         One AGILE_CRYPT_OP_* value.
+  @param[out] Capabilities      Receives the allocated capability array.
+  @param[out] CapabilityCount   Receives the number of array entries.
+
+  @retval EFI_SUCCESS            The array was returned; it may be empty.
+  @retval EFI_INVALID_PARAMETER  A required pointer is NULL or Operation is
+                                 not a single supported operation.
+  @retval EFI_UNSUPPORTED        Operation does not have algorithm OIDs.
+  @retval EFI_OUT_OF_RESOURCES   Allocation failed.
+**/
+EFI_STATUS
+EFIAPI
+AgileCryptGetOperationCapabilities (
+  IN  UINT64                     Operation,
+  OUT AGILE_CRYPT_OP_CAPABILITY  **Capabilities,
+  OUT UINTN                      *CapabilityCount
+  );
+
+/**
+  Enumerate the algorithms available to the streaming and one-shot hash APIs.
+
+  The list is unordered and does not imply use by CMS or Authenticode, or
+  approval by platform policy.
+
+  @param[out]    Algorithms      Receives the hash GUIDs. NULL queries the count.
+  @param[in,out] AlgorithmCount Input capacity and output count in GUIDs.
+                                 Input is ignored if Algorithms is NULL.
+
+  @retval EFI_SUCCESS            The GUIDs were returned, or none are available.
+  @retval EFI_BUFFER_TOO_SMALL   GUIDs are available, but Algorithms is NULL or
+                                 too small. The required count was returned.
+  @retval EFI_INVALID_PARAMETER  AlgorithmCount is NULL.
+**/
+EFI_STATUS
+EFIAPI
+AgileCryptGetHashAlgorithms (
+  OUT    EFI_GUID  *Algorithms OPTIONAL,
+  IN OUT UINTN     *AlgorithmCount
+  );
 
 // =============================================================================
 // Hash
@@ -541,8 +665,8 @@ AgileCryptAeadDecrypt (
   and signature algorithms are taken from SignedData. Certificate validity
   periods and key-usage purposes are not checked.
 
-  @param[in]  SignedData          DER-encoded CMS ContentInfo of type
-                                  SignedData.
+  @param[in]  SignedData          DER-encoded CMS or PKCS#7 ContentInfo of
+                                  type SignedData, or bare PKCS#7 SignedData.
   @param[in]  SignedDataSize      Size of SignedData in bytes.
   @param[in]  DetachedContent     Signed content for a detached SignedData.
                                   Must be NULL for an attached SignedData.
@@ -551,7 +675,7 @@ AgileCryptAeadDecrypt (
   @param[out] AttachedContent     Optional. For an attached SignedData,
                                   receives a copy of the signed content.
                                   Release it with AgileCryptFree. Set to NULL
-                                  for a detached SignedData.
+                                  for a detached or empty SignedData.
   @param[out] AttachedContentSize Optional. Receives the size of
                                   *AttachedContent. Required if
                                   AttachedContent is not NULL.
@@ -588,6 +712,51 @@ AgileCryptCmsVerify (
   OUT VOID                              **AttachedContent     OPTIONAL,
   OUT UINTN                             *AttachedContentSize  OPTIONAL,
   OUT AGILE_CRYPT_CERTIFICATE_CHAIN     **SignerChain         OPTIONAL
+  );
+
+/**
+  Find an embedded certificate by the digest of its DER TBSCertificate.
+
+  This supports X.509 hash entries in Secure Boot signature databases. It
+  extracts certificates from SignedData but does not establish trust.
+
+  @param[in]  SignedData       DER-encoded CMS or PKCS#7 SignedData.
+  @param[in]  SignedDataSize   Size of SignedData in bytes.
+  @param[in,out] Cache         Optional per-SignedData cache. Reuse it only
+                               with the same immutable SignedData buffer.
+  @param[in]  HashAlgorithm    Hash algorithm used by the database entry.
+  @param[in]  TbsDigest        Expected TBSCertificate digest.
+  @param[in]  TbsDigestSize    Size of TbsDigest.
+  @param[out] Certificate      Receives the matching DER certificate. Release
+                               Certificate->Data with AgileCryptFree.
+
+  @retval EFI_SUCCESS            A matching certificate was found.
+  @retval EFI_INVALID_PARAMETER  A required pointer is NULL or input is invalid.
+  @retval EFI_NOT_FOUND          No embedded certificate matches TbsDigest.
+  @retval EFI_UNSUPPORTED        HashAlgorithm is unsupported.
+  @retval EFI_OUT_OF_RESOURCES   Allocation failed.
+**/
+EFI_STATUS
+EFIAPI
+AgileCryptCmsGetCertificateByTbsDigest (
+  IN OUT AGILE_CRYPT_CERTIFICATE_CACHE  **Cache  OPTIONAL,
+  IN  CONST VOID                   *SignedData,
+  IN  UINTN                        SignedDataSize,
+  IN  CONST EFI_GUID               *HashAlgorithm,
+  IN  CONST VOID                   *TbsDigest,
+  IN  UINTN                        TbsDigestSize,
+  OUT AGILE_CRYPT_CERTIFICATE      *Certificate
+  );
+
+/**
+  Release a cache created by AgileCryptCmsGetCertificateByTbsDigest.
+
+  @param[in] Cache  Cache to release. NULL is allowed.
+**/
+VOID
+EFIAPI
+AgileCryptFreeCertificateCache (
+  IN AGILE_CRYPT_CERTIFICATE_CACHE  *Cache  OPTIONAL
   );
 
 // =============================================================================
@@ -694,6 +863,7 @@ AgileCryptCmsDecrypt (
   @retval EFI_INVALID_PARAMETER  A required pointer is NULL or AuthData is not
                                  Authenticode SignedData.
   @retval EFI_UNSUPPORTED        The digest algorithm is not supported.
+  @retval EFI_OUT_OF_RESOURCES   Memory allocation failed.
 **/
 EFI_STATUS
 EFIAPI
@@ -801,7 +971,7 @@ EFIAPI
 AgileCryptX509GetTbsDigest (
   IN     CONST AGILE_CRYPT_CERTIFICATE  *Certificate,
   IN     CONST EFI_GUID                 *HashAlgorithm,
-  OUT    VOID                           *Digest      OPTIONAL,
+  OUT    VOID                           *Digest,
   IN OUT UINTN                          *DigestSize
   );
 

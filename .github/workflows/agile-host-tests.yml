@@ -1,0 +1,47 @@
+name: AgileCryptLib host tests
+on:
+  pull_request:
+    paths:
+      - 'CryptoPkg/**'
+      - '.github/workflows/agile-host-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  x64:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        disable_sha1: ['FALSE', 'TRUE']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: tianocore/edk2
+          ref: 09876a7a36445b4ee292264c069fb64ec8590a70
+          path: EDK2
+          persist-credentials: false
+      - name: Build and run the provider suite
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y nasm uuid-dev
+          export WORKSPACE="$PWD" PACKAGES_PATH="$PWD:$PWD/EDK2" EDK_TOOLS_PATH="$PWD/EDK2/BaseTools"
+          export CONF_PATH="$WORKSPACE/Conf"
+          mkdir -p "$CONF_PATH"
+          git -C EDK2 submodule update --init --depth 1 -- \
+            BaseTools/Source/C/BrotliCompress/brotli MdePkg/Library/BaseFdtLib/libfdt \
+            MdePkg/Library/MipiSysTLib/mipisyst MdeModulePkg/Library/BrotliCustomDecompressLib/brotli \
+            UnitTestFrameworkPkg/Library/CmockaLib/cmocka UnitTestFrameworkPkg/Library/SubhookLib/subhook \
+            UnitTestFrameworkPkg/Library/GoogleTestLib/googletest
+          make -C "$EDK_TOOLS_PATH" -j2
+          source EDK2/edksetup.sh
+          build -p CryptoPkg/Test/CryptoPkgHostUnitTest.dsc \
+            -m CryptoPkg/Test/UnitTest/Library/AgileCryptLib/TestAgileCryptLibHost.inf \
+            -a X64 -b NOOPT -t GCC -n 2 -D AGILE_TEST_DISABLE_SHA1=${{ matrix.disable_sha1 }}
+          Build/CryptoPkg/HostTest/NOOPT_GCC/X64/AgileCryptLibUnitTestHost

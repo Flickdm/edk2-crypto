@@ -1,5 +1,5 @@
 /** @file
-  Opt-in AgileCryptLib hash prototype backed by BaseCryptLib.
+  AgileCryptLib hash operations using existing hash primitives.
 
   Copyright (c) Microsoft Corporation.
   SPDX-License-Identifier: BSD-2-Clause-Patent
@@ -9,31 +9,31 @@
 #include <Uefi.h>
 #include <Guid/AgileCryptAlgorithm.h>
 #include <Library/AgileCryptLib.h>
-#include <Library/BaseCryptLib.h>
 #include <Library/BaseMemoryLib.h>
 #include <Library/MemoryAllocationLib.h>
 #include <Protocol/Hash.h>
 
+#include <openssl/err.h>
+#include <openssl/evp.h>
+
 typedef struct {
   CONST EFI_GUID    *Guid;
-  UINTN             DigestSize;
-  UINTN             (EFIAPI *GetContextSize)(VOID);
-  BOOLEAN           (EFIAPI *Init)(OUT VOID *Context);
-  BOOLEAN           (EFIAPI *Duplicate)(IN CONST VOID *Context, OUT VOID *NewContext);
-  BOOLEAN           (EFIAPI *Update)(IN OUT VOID *Context, IN CONST VOID *Data, IN UINTN DataSize);
-  BOOLEAN           (EFIAPI *Final)(IN OUT VOID *Context, OUT UINT8 *Digest);
+  CONST EVP_MD      *(*GetDigest)(VOID);
 } HASH_METHOD;
 
 STATIC CONST HASH_METHOD  mHashMethods[] = {
-  { &gEfiHashAlgorithmSha256Guid,   SHA256_DIGEST_SIZE,  Sha256GetContextSize, Sha256Init, Sha256Duplicate, Sha256Update, Sha256Final },
-  { &gEfiHashAlgorithmSha384Guid,   SHA384_DIGEST_SIZE,  Sha384GetContextSize, Sha384Init, Sha384Duplicate, Sha384Update, Sha384Final },
-  { &gEfiHashAlgorithmSha512Guid,   SHA512_DIGEST_SIZE,  Sha512GetContextSize, Sha512Init, Sha512Duplicate, Sha512Update, Sha512Final },
-  { &gAgileCryptHashAlgorithmSm3Guid, SM3_256_DIGEST_SIZE, Sm3GetContextSize, Sm3Init, Sm3Duplicate, Sm3Update, Sm3Final }
+ #ifndef DISABLE_SHA1_DEPRECATED_INTERFACES
+  { &gEfiHashAlgorithmSha1Guid,      EVP_sha1 },
+ #endif
+  { &gEfiHashAlgorithmSha256Guid,    EVP_sha256 },
+  { &gEfiHashAlgorithmSha384Guid,    EVP_sha384 },
+  { &gEfiHashAlgorithmSha512Guid,    EVP_sha512 },
+  { &gAgileCryptHashAlgorithmSm3Guid, EVP_sm3 }
 };
 
 struct _AGILE_CRYPT_HASH_CONTEXT {
   CONST HASH_METHOD    *Method;
-  VOID                 *State;
+  EVP_MD_CTX           *State;
   BOOLEAN              Finalized;
 };
 
@@ -57,8 +57,7 @@ FindHashMethod (
 STATIC
 AGILE_CRYPT_HASH_CONTEXT *
 AllocateHashContext (
-  IN CONST HASH_METHOD  *Method,
-  IN UINTN              StateSize
+  IN CONST HASH_METHOD  *Method
   )
 {
   AGILE_CRYPT_HASH_CONTEXT  *Context;
@@ -68,7 +67,7 @@ AllocateHashContext (
     return NULL;
   }
 
-  Context->State = AllocatePool (StateSize);
+  Context->State = EVP_MD_CTX_new ();
   if (Context->State == NULL) {
     FreePool (Context);
     return NULL;
@@ -76,6 +75,82 @@ AllocateHashContext (
 
   Context->Method = Method;
   return Context;
+}
+
+STATIC
+EFI_STATUS
+IsHashMethodAvailable (
+  IN  CONST HASH_METHOD  *Method,
+  OUT BOOLEAN            *Available
+  )
+{
+  EVP_MD_CTX  *Context;
+  EFI_STATUS  Status;
+
+  *Available = FALSE;
+
+  Context = EVP_MD_CTX_new ();
+  if (Context == NULL) {
+    return EFI_OUT_OF_RESOURCES;
+  }
+
+  ERR_clear_error ();
+  if (EVP_DigestInit_ex (Context, Method->GetDigest (), NULL) == 1) {
+    Status = EFI_SUCCESS;
+  } else {
+    Status = EFI_UNSUPPORTED;
+  }
+
+  if (!EFI_ERROR (Status)) {
+    *Available = TRUE;
+  }
+
+  ERR_clear_error ();
+  EVP_MD_CTX_free (Context);
+  return Status;
+}
+
+EFI_STATUS
+EFIAPI
+AgileCryptGetHashAlgorithms (
+  OUT    EFI_GUID  *Algorithms OPTIONAL,
+  IN OUT UINTN     *AlgorithmCount
+  )
+{
+  UINTN    Index;
+  UINTN    Capacity;
+  UINTN    SupportedCount;
+  EFI_STATUS Status;
+  BOOLEAN  Available[ARRAY_SIZE (mHashMethods)];
+
+  if (AlgorithmCount == NULL) {
+    return EFI_INVALID_PARAMETER;
+  }
+
+  for (Index = 0, SupportedCount = 0; Index < ARRAY_SIZE (mHashMethods); Index++) {
+    Status = IsHashMethodAvailable (&mHashMethods[Index], &Available[Index]);
+    if (EFI_ERROR (Status) && (Status != EFI_UNSUPPORTED)) {
+      return Status;
+    }
+
+    if (Available[Index]) {
+      SupportedCount++;
+    }
+  }
+
+  Capacity        = (Algorithms == NULL) ? 0 : *AlgorithmCount;
+  *AlgorithmCount = SupportedCount;
+  if (Capacity < SupportedCount) {
+    return EFI_BUFFER_TOO_SMALL;
+  }
+
+  for (Index = 0, SupportedCount = 0; Index < ARRAY_SIZE (mHashMethods); Index++) {
+    if (Available[Index]) {
+      CopyMem (&Algorithms[SupportedCount++], mHashMethods[Index].Guid, sizeof (EFI_GUID));
+    }
+  }
+
+  return EFI_SUCCESS;
 }
 
 EFI_STATUS
@@ -96,7 +171,11 @@ AgileCryptHashGetDigestSize (
     return EFI_UNSUPPORTED;
   }
 
-  *DigestSize = Method->DigestSize;
+  if (EVP_MD_get_size (Method->GetDigest ()) <= 0) {
+    return EFI_UNSUPPORTED;
+  }
+
+  *DigestSize = (UINTN)EVP_MD_get_size (Method->GetDigest ());
   return EFI_SUCCESS;
 }
 
@@ -107,9 +186,8 @@ AgileCryptHashNew (
   OUT AGILE_CRYPT_HASH_CONTEXT  **Context
   )
 {
-  CONST HASH_METHOD        *Method;
+  CONST HASH_METHOD         *Method;
   AGILE_CRYPT_HASH_CONTEXT  *NewContext;
-  UINTN                    StateSize;
 
   if ((HashAlgorithm == NULL) || (Context == NULL)) {
     return EFI_INVALID_PARAMETER;
@@ -121,19 +199,16 @@ AgileCryptHashNew (
     return EFI_UNSUPPORTED;
   }
 
-  StateSize = Method->GetContextSize ();
-  if (StateSize == 0) {
-    return EFI_UNSUPPORTED;
-  }
-
-  NewContext = AllocateHashContext (Method, StateSize);
+  NewContext = AllocateHashContext (Method);
   if (NewContext == NULL) {
     return EFI_OUT_OF_RESOURCES;
   }
 
-  if (!Method->Init (NewContext->State)) {
+  ERR_clear_error ();
+  if (EVP_DigestInit_ex (NewContext->State, Method->GetDigest (), NULL) != 1) {
     AgileCryptHashFree (NewContext);
-    return EFI_DEVICE_ERROR;
+    ERR_clear_error ();
+    return EFI_UNSUPPORTED;
   }
 
   *Context = NewContext;
@@ -149,17 +224,21 @@ AgileCryptHashDuplicate (
 {
   AGILE_CRYPT_HASH_CONTEXT  *Copy;
 
-  if ((Context == NULL) || (NewContext == NULL) || Context->Finalized) {
+  if ((Context == NULL) || (NewContext == NULL)) {
     return EFI_INVALID_PARAMETER;
   }
 
   *NewContext = NULL;
-  Copy        = AllocateHashContext (Context->Method, Context->Method->GetContextSize ());
+  if (Context->Finalized) {
+    return EFI_INVALID_PARAMETER;
+  }
+
+  Copy = AllocateHashContext (Context->Method);
   if (Copy == NULL) {
     return EFI_OUT_OF_RESOURCES;
   }
 
-  if (!Context->Method->Duplicate (Context->State, Copy->State)) {
+  if (EVP_MD_CTX_copy_ex (Copy->State, Context->State) != 1) {
     AgileCryptHashFree (Copy);
     return EFI_DEVICE_ERROR;
   }
@@ -180,7 +259,7 @@ AgileCryptHashUpdate (
     return EFI_INVALID_PARAMETER;
   }
 
-  if ((DataSize != 0) && !Context->Method->Update (Context->State, Data, DataSize)) {
+  if ((DataSize != 0) && (EVP_DigestUpdate (Context->State, Data, DataSize) != 1)) {
     return EFI_DEVICE_ERROR;
   }
 
@@ -216,22 +295,27 @@ AgileCryptHashFinal (
   )
 {
   EFI_STATUS  Status;
+  UINTN       RequiredSize;
+  UINT32      OutputSize;
 
   if ((Context == NULL) || Context->Finalized) {
     return EFI_INVALID_PARAMETER;
   }
 
-  Status = CheckDigestBuffer (Context->Method->DigestSize, Digest, DigestSize);
+  RequiredSize = (UINTN)EVP_MD_get_size (Context->Method->GetDigest ());
+  Status       = CheckDigestBuffer (RequiredSize, Digest, DigestSize);
   if (EFI_ERROR (Status)) {
     return Status;
   }
 
   Context->Finalized = TRUE;
-  if (!Context->Method->Final (Context->State, Digest)) {
+  if ((EVP_DigestFinal_ex (Context->State, Digest, &OutputSize) != 1) ||
+      (OutputSize != (UINT32)EVP_MD_get_size (Context->Method->GetDigest ())))
+  {
     return EFI_DEVICE_ERROR;
   }
 
-  *DigestSize = Context->Method->DigestSize;
+  *DigestSize = RequiredSize;
   return EFI_SUCCESS;
 }
 
@@ -242,7 +326,7 @@ AgileCryptHashFree (
   )
 {
   if (Context != NULL) {
-    FreePool (Context->State);
+    EVP_MD_CTX_free (Context->State);
     FreePool (Context);
   }
 }
