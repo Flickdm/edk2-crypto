@@ -71,21 +71,35 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #endif
 
 //
-// Map all va_xxxx elements to VA_xxx defined in MdePkg/Include/Base.h
+// OpenSSL uses native C varargs, not the EFIAPI varargs ABI on GCC X64.
 //
+#if defined (__GNUC__) && defined (MDE_CPU_X64) && !defined (_MSC_EXTENSIONS)
+#define va_list   __builtin_va_list
+#define va_arg    __builtin_va_arg
+#define va_start  __builtin_va_start
+#define va_end    __builtin_va_end
+#define va_copy   __builtin_va_copy
+#else
 #define va_list   VA_LIST
 #define va_arg    VA_ARG
 #define va_start  VA_START
 #define va_end    VA_END
+#define va_copy   VA_COPY
+#endif
 
 //
 // Definitions for global constants used by CRT library routines
 //
 #define EINVAL        22              /* Invalid argument */
+#define ERANGE        34              /* Result out of range */
 #define EAFNOSUPPORT  47              /* Address family not supported by protocol family */
 #define INT_MAX       0x7FFFFFFF      /* Maximum (signed) int value */
 #define INT_MIN       (-INT_MAX-1)    /* Minimum (signed) int value */
+#ifdef __LONG_MAX__
+#define LONG_MAX      __LONG_MAX__
+#else
 #define LONG_MAX      0X7FFFFFFFL     /* max value for a long */
+#endif
 #define LONG_MIN      (-LONG_MAX-1)   /* min value for a long */
 #define UINT_MAX      0xFFFFFFFF      /* Maximum unsigned int value */
 #define ULONG_MAX     0xFFFFFFFF      /* Maximum unsigned long value */
@@ -459,6 +473,29 @@ memcpy (
   size_t      n
   );
 
+int
+vsnprintf (
+  char        *buf,
+  size_t      size,
+  const char  *fmt,
+  va_list     args
+  );
+
+int
+snprintf (
+  char        *buf,
+  size_t      size,
+  const char  *fmt,
+  ...
+  );
+
+int
+sprintf (
+  char        *buf,
+  const char  *fmt,
+  ...
+  );
+
 //
 // Macros that directly map functions to BaseLib, BaseMemoryLib, and DebugLib functions
 //
@@ -470,9 +507,8 @@ memcpy (
 #define strncmp(string1, string2, count)  (int)(AsciiStrnCmp(string1,string2,(UINTN)(count)))
 #define strcasecmp(str1, str2)            (int)AsciiStriCmp(str1,str2)
 #define strstr(s1, s2)                    AsciiStrStr(s1,s2)
-#define sprintf(buf, ...)                 AsciiSPrint(buf,MAX_STRING_SIZE,__VA_ARGS__)
 #define localtime(timer)                  NULL
-#define assert(expression)
+#define assert(expression)                ((void)0)
 #define offsetof(type, member)  OFFSET_OF(type,member)
 #define atoi(nptr)              AsciiStrDecimalToUintn(nptr)
 
@@ -490,6 +526,19 @@ memcpy (
 #ifndef INT64_MAX
 #define INT64_MAX  0x7FFFFFFFFFFFFFFFL
 #define INT64_MIN  (-0x7FFFFFFFFFFFFFFFL - 1)
+#endif
+
+#ifndef INT64_C
+#define INT64_C(c)  (c##LL)
+#endif
+#ifndef UINT64_C
+#define UINT64_C(c)  (c##ULL)
+#endif
+#ifndef INT32_C
+#define INT32_C(c)  (c)
+#endif
+#ifndef UINT32_C
+#define UINT32_C(c)  (c##U)
 #endif
 
 #ifndef INT16_MAX

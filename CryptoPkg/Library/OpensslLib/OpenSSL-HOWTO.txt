@@ -17,9 +17,8 @@ on the cryptography.
 =============================================================================
                              OpenSSL-Version
 =============================================================================
-  EDKII supports building with the latest release of OpenSSL.
-  NOTE: Only latest release version was fully validated.
-        And no guarantees on build & functionality if using other versions.
+  Use the OpenSSL release pinned by the openssl submodule (currently 4.1.0).
+  Other revisions may not match the checked-in generated files.
 
 =============================================================================
                       HOW to Install OpenSSL for UEFI Building
@@ -30,9 +29,10 @@ refer to edk2/Readme.md for how to clone the code.
 =============================================================================
                       About configure.py
 =============================================================================
-  "configure.py" is one python script which runs the OpenSSL Configure,
-then processes the resulting file list into our local OpensslLib.inf and
-OpensslLibCrypto.inf.
+  Run "python3 CryptoPkg/Library/OpensslLib/configure.py" from the repository
+root after updating the openssl submodule. This uses Perl and make to run
+OpenSSL Configure and refreshes OpensslGen and the OpensslLib INF source
+lists for all supported configurations.
   This only needs to be done once by the maintainer / developer when
 updating to a new version of OpenSSL (or changing options, etc.).
 Normal users do not need do this, since the results are already stored in

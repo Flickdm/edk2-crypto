@@ -140,6 +140,8 @@ def copy_generated_file(src, dst):
     src_file = []
     with open(src, 'r') as fsrc:
         src_file = fsrc.readlines()
+    while src_file and not src_file[-1].strip():
+        src_file.pop()
     with open(dst, 'w') as fdst:
         for lines in range(len(src_file)):
             s = src_file[lines]
@@ -160,7 +162,7 @@ def generate_files(openssldir, opensslgendir, asm, filelist):
             if 'IA32-MSFT' in asm:
                 filename = filename.replace('.S', '.nasm')
             elif 'X64-MSFT' in asm:
-                filename = filename.replace('.s', '.nasm')
+                filename = filename.replace('.S', '.nasm').replace('.s', '.nasm')
             dst = os.path.join(opensslgendir, asm, filename)
         else:
             dst = os.path.join(opensslgendir, filename)
@@ -168,10 +170,12 @@ def generate_files(openssldir, opensslgendir, asm, filelist):
         copy_generated_file(src, dst)
 
 def generate_include_files(openssldir, opensslgendir, asm, cfg):
-    """ Generate openssl include files """
+    """ Generate OpenSSL headers and include templates. """
     print('# generate include files')
     filelist = cfg['unified_info']['generate'].keys()
-    filelist = list(filter(lambda f: 'include' in f, filelist))
+    filelist = [f for f in filelist
+                if ('include' in f or f.endswith(('.h', '.inc')))
+                and not f.endswith('buildinf.h')]
     generate_files(openssldir, opensslgendir, asm, filelist)
 
 def generate_library_files(openssldir, opensslgendir, asm, cfg, obj):
@@ -260,6 +264,7 @@ def sources_filter_fn(filename, full):
         'defltprov.c',
         'baseprov.c',
         'provider_predefined.c',
+        'enc_b64_avx2.c',
         'ecp_nistz256.c',
         'x86_64-gcc.c',
         'armcap.c',
@@ -339,7 +344,7 @@ def update_MSFT_asm_format(asm, filelist):
             filelist[file_index] = filelist[file_index].replace('.S', '.nasm')
     elif 'X64-MSFT' in asm:
         for file_index in range(len(filelist)):
-            filelist[file_index] = filelist[file_index].replace('.s', '.nasm')
+            filelist[file_index] = filelist[file_index].replace('.S', '.nasm').replace('.s', '.nasm')
 
 def main():
     # prepare
@@ -408,7 +413,7 @@ def main():
 
     update_inf('OpensslLibFull.inf',
                libcrypto_sources(cfg, True) + libssl_sources(cfg, True),
-               defines)
+               None, defines)
 
     # noaccel - ec disabled
     openssl_configure(openssldir, 'UEFI', ec=False, lite=False)
