@@ -1,5 +1,5 @@
 ## @file
-#  Cryptographic Library Package for UEFI Security Implementation.
+#  Build the split library providers against the consuming edk2 CryptoPkg.
 #  PEIM, DXE Driver, and SMM Driver with all crypto services enabled.
 #
 #  Copyright (c) 2009 - 2022, Intel Corporation. All rights reserved.<BR>
@@ -17,8 +17,8 @@
 #
 ################################################################################
 [Defines]
-  PLATFORM_NAME                  = CryptoPkg
-  PLATFORM_GUID                  = E1063286-6C8C-4c25-AEF0-67A9A5B6E6B6
+  PLATFORM_NAME                  = CryptoProviders
+  PLATFORM_GUID                  = C4DA3DA9-B16D-41BD-A8EB-9E641844907D
   PLATFORM_VERSION               = 0.98
   DSC_SPECIFICATION              = 0x00010005
   SUPPORTED_ARCHITECTURES        = IA32|X64|AARCH64|RISCV64|LOONGARCH64
@@ -50,19 +50,19 @@
 # Define different OUTPUT_DIRECTORY for each CRYPTO_SERVICES profile
 #
 !if $(CRYPTO_SERVICES) == ALL
-  OUTPUT_DIRECTORY             = Build/CryptoPkg/All
+  OUTPUT_DIRECTORY             = Build/CryptoProviders/All
 !endif
 !if $(CRYPTO_SERVICES) == NONE
-  OUTPUT_DIRECTORY              = Build/CryptoPkg/None
+  OUTPUT_DIRECTORY              = Build/CryptoProviders/None
 !endif
 !if $(CRYPTO_SERVICES) == MIN_PEI
-  OUTPUT_DIRECTORY              = Build/CryptoPkg/MinPei
+  OUTPUT_DIRECTORY              = Build/CryptoProviders/MinPei
 !endif
 !if $(CRYPTO_SERVICES) == MIN_DXE_MIN_SMM
-  OUTPUT_DIRECTORY              = Build/CryptoPkg/MinDxeMinSmm
+  OUTPUT_DIRECTORY              = Build/CryptoProviders/MinDxeMinSmm
 !endif
 !if $(CRYPTO_SERVICES) == TARGET_UNIT_TESTS
-  OUTPUT_DIRECTORY              = Build/CryptoPkg/TagetUnitTests
+  OUTPUT_DIRECTORY              = Build/CryptoProviders/TagetUnitTests
 !endif
 
 #
@@ -337,7 +337,7 @@
   #
   # Target based unit tests
   #
-  OpensslPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibShell.inf {
+  CryptoPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibShell.inf {
     <LibraryClasses>
       OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibFull.inf
       BaseCryptLib|OpensslPkg/Library/BaseCryptLib/BaseCryptLib.inf
@@ -345,7 +345,7 @@
   }
 
 [Components.IA32, Components.X64, Components.AARCH64]
-  OpensslPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibShell.inf {
+  CryptoPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibShell.inf {
     <Defines>
       FILE_GUID = B91B9A95-4D52-4501-A98F-A1711C14ED93
     <LibraryClasses>
@@ -358,7 +358,7 @@
   }
 
 [Components.RISCV64]
-  OpensslPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibShell.inf {
+  CryptoPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibShell.inf {
     <LibraryClasses>
       OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLib.inf
       BaseCryptLib|OpensslPkg/Library/BaseCryptLib/BaseCryptLib.inf
@@ -405,7 +405,7 @@
   #
   # Build verification of target-based unit tests
   #
-  OpensslPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibShell.inf {
+  CryptoPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibShell.inf {
     <LibraryClasses>
       UnitTestLib|UnitTestFrameworkPkg/Library/UnitTestLib/UnitTestLib.inf
       UnitTestPersistenceLib|UnitTestFrameworkPkg/Library/UnitTestPersistenceLibNull/UnitTestPersistenceLibNull.inf

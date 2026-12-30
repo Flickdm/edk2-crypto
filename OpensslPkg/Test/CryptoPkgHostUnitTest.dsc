@@ -42,17 +42,17 @@
   # Build HOST_APPLICATION that tests the SampleUnitTest
   #
 !if $(CRYPTO_TEST_TYPE) IN "OPENSSL"
-  OpensslPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibHost.inf {
+  CryptoPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibHost.inf {
     <LibraryClasses>
       OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibFull.inf
   }
-  OpensslPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibHost.inf {
+  CryptoPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibHost.inf {
     <Defines>
       FILE_GUID = 3604CCB8-138C-488F-8045-18704F73E734
     <LibraryClasses>
       OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibFullAccel.inf
   }
-  OpensslPkg/Test/UnitTest/Library/AgileCryptLib/TestAgileCryptLibHost.inf {
+  CryptoPkg/Test/UnitTest/Library/AgileCryptLib/TestAgileCryptLibHost.inf {
     <LibraryClasses>
       AgileCryptLib|OpensslPkg/Library/AgileCryptLib/AgileCryptLib.inf
       OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibFull.inf
@@ -60,7 +60,7 @@
 !endif
 
 !if $(CRYPTO_TEST_TYPE) IN "MBEDTLS"
-  OpensslPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibHostMbedTls.inf {
+  CryptoPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibHostMbedTls.inf {
     <LibraryClasses>
       BaseCryptLib|MbedTlsPkg/Library/BaseCryptLib/UnitTestHostBaseCryptLib.inf
       OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibSm3.inf

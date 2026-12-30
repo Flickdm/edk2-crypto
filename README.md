@@ -9,13 +9,14 @@ Please see the [CONTRIBUTING.md](CONTRIBUTING.md) file for details on contributi
 If you are interested in using crypto in a production UEFI platform, please see
 [CryptoPkg](https://github.com/tianocore/edk2/tree/master/CryptoPkg) in the main EDK II repository.
 
-## Opt in from stock edk2
+## Opt in from edk2
 
-`AgileCryptPkg` owns the public AgileCryptLib header, class and algorithm
+The consuming edk2 `CryptoPkg` owns the public AgileCryptLib header, class and algorithm
 GUIDs. `OpensslPkg` implements it. `MbedTlsPkg` contains the existing Mbed
 TLS BaseCryptLib implementation, not an AgileCryptLib provider. There is
 no OneCrypto protocol or binary dependency.
 
+Use edk2 contract revision `9bc7d8bb9abe2b6fe6489f73ab7b5282eff4dc41` or a descendant.
 From the consuming edk2 root:
 
 ```sh
@@ -34,7 +35,7 @@ export WORKSPACE="$PWD"
 export PACKAGES_PATH="$WORKSPACE:$WORKSPACE/edk2-crypto"
 ```
 
-The consumer INF adds `AgileCryptPkg/AgileCryptPkg.dec` to `[Packages]`
+The consumer INF adds `CryptoPkg/CryptoPkg.dec` to `[Packages]`
 and `AgileCryptLib` to `[LibraryClasses]`. Include
 `<Library/AgileCryptLib.h>` and declare any algorithm GUIDs referenced by
 the consumer in its `[Guids]` section. In the platform DSC, scope the
@@ -49,8 +50,10 @@ following bindings to the final component that links the consumer:
 If the same component still links an OpenSSL-backed BaseCryptLib, select
 `BaseCryptLib|OpensslPkg/Library/BaseCryptLib/BaseCryptLib.inf` for that
 DXE component as well, so both compile against the same backend. Leave
-other components' bindings unchanged. Do not put the submodule ahead of
-stock edk2: `CryptoPkg/CryptoPkg.dec` should resolve to **stock** CryptoPkg.
+other components' bindings unchanged. **CryptoPkg is owned by edk2** and is
+not vendored here. References to `CryptoPkg/CryptoPkg.dec`, the Crypto
+Protocol/PPI drivers, and the legacy library interfaces resolve to the
+consuming edk2 checkout.
 
 ## Building
 

@@ -33,8 +33,11 @@
             "Library/BaseCryptLib/Pk/CryptPkcs7VerifyBase.c"
         ]
     },
+    "CompilerPlugin": {
+        "DscPath": "Test/CryptoProviders.dsc"
+    },
     "DscCompleteCheck": {
-        "DscPath": "../CryptoPkg/CryptoPkg.dsc",
+        "DscPath": "Test/CryptoProviders.dsc",
         "IgnoreInf": []
     },
     "LicenseCheck": {
@@ -104,7 +107,6 @@
             "MdePkg/MdePkg.dec",
             "OpensslPkg/OpensslPkg.dec",
             "CryptoPkg/CryptoPkg.dec",
-            "AgileCryptPkg/AgileCryptPkg.dec",
             "MdeModulePkg/MdeModulePkg.dec",
             "UnitTestFrameworkPkg/UnitTestFrameworkPkg.dec"
         ]

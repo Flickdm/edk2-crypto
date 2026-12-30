@@ -43,7 +43,7 @@ class Settings(
         """return iterable of edk2 packages supported by this build.
         These should be edk2 workspace relative paths"""
 
-        return ("CryptoPkg", "AgileCryptPkg", "OpensslPkg", "MbedTlsPkg")
+        return ("OpensslPkg", "MbedTlsPkg")
 
     def GetArchitecturesSupported(self):
         """return iterable of edk2 architectures supported by this build"""
@@ -129,8 +129,9 @@ class Settings(
         return [
             {
                 "Path": "EDK2",
-                "Url": "https://github.com/tianocore/edk2.git",
-                "Branch": "master"
+                "Url": "https://github.com/Flickdm/edk2.git",
+                "Branch": "poc/agile-crypto-contracts",
+                "Commit": "9bc7d8bb9abe2b6fe6489f73ab7b5282eff4dc41"
             }
         ]
 

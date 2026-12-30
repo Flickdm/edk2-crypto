@@ -2,8 +2,6 @@ name: AgileCryptLib host tests
 on:
   pull_request:
     paths:
-      - 'CryptoPkg/**'
-      - 'AgileCryptPkg/**'
       - 'OpensslPkg/**'
       - 'MbedTlsPkg/**'
       - '.github/workflows/agile-host-tests.yml'
@@ -25,13 +23,15 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: tianocore/edk2
-          ref: 09876a7a36445b4ee292264c069fb64ec8590a70
+          repository: Flickdm/edk2
+          ref: 9bc7d8bb9abe2b6fe6489f73ab7b5282eff4dc41
           path: EDK2
           persist-credentials: false
       - name: Build and run the provider suite
         shell: bash
         run: |
+          # CryptoPkg belongs to the consuming edk2 checkout.
+          test ! -e CryptoPkg
           sudo apt-get update -qq
           sudo apt-get install -y nasm uuid-dev
           export WORKSPACE="$PWD/EDK2" PACKAGES_PATH="$PWD/EDK2:$PWD" EDK_TOOLS_PATH="$PWD/EDK2/BaseTools"
@@ -47,6 +47,6 @@ jobs:
           cd "$WORKSPACE"
           source edksetup.sh
           build -p OpensslPkg/Test/CryptoPkgHostUnitTest.dsc \
-            -m OpensslPkg/Test/UnitTest/Library/AgileCryptLib/TestAgileCryptLibHost.inf \
+            -m CryptoPkg/Test/UnitTest/Library/AgileCryptLib/TestAgileCryptLibHost.inf \
             -a X64 -b NOOPT -t GCC -n 2 -D AGILE_TEST_DISABLE_SHA1=${{ matrix.disable_sha1 }}
           Build/CryptoPkg/HostTest/NOOPT_GCC/X64/AgileCryptLibUnitTestHost

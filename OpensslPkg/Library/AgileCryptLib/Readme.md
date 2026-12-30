@@ -26,11 +26,11 @@ describe provider support, not platform policy or combinations of algorithms.
 calling CMS verification directly.
 
 From a stock EDK II workspace with the [submodule on the package
-path](../../../README.md#opt-in-from-stock-edk2), build and run the host tests with:
+path](../../../README.md#opt-in-from-edk2), build and run the host tests with:
 
 ```sh
 build -p OpensslPkg/Test/CryptoPkgHostUnitTest.dsc \
-  -m OpensslPkg/Test/UnitTest/Library/AgileCryptLib/TestAgileCryptLibHost.inf \
+  -m CryptoPkg/Test/UnitTest/Library/AgileCryptLib/TestAgileCryptLibHost.inf \
   -a X64 -b NOOPT -t GCC
 Build/CryptoPkg/HostTest/NOOPT_GCC/X64/AgileCryptLibUnitTestHost
 ```
