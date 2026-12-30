@@ -1,0 +1,30 @@
+## @file
+#  OpenSSL's DXE C runtime without the legacy BaseCryptLib services.
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION   = 0x00010005
+  BASE_NAME     = OpensslDxeCrt
+  FILE_GUID     = E0462706-002F-44E7-89D9-E59BCD6EB01A
+  MODULE_TYPE   = BASE
+  LIBRARY_CLASS = NULL|DXE_DRIVER
+
+[Sources]
+  SysCall/CrtWrapper.c
+  SysCall/TimerWrapper.c
+  SysCall/BaseMemAllocation.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  OpensslPkg/OpensslPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  IntrinsicLib
+  MemoryAllocationLib
+  PrintLib
+  UefiBootServicesTableLib
+  UefiRuntimeServicesTableLib

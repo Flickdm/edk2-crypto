@@ -374,6 +374,7 @@
   #
   # Build verification of all library instances
   #
+!include OneCryptoPkg/OneCryptoV2Dxe.dsc.inc
   OpensslPkg/Library/AgileCryptLib/AgileCryptLib.inf
   OpensslPkg/Library/BaseCryptLib/BaseCryptLib.inf
   OpensslPkg/Library/BaseCryptLib/SecCryptLib.inf

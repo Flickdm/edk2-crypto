@@ -1,0 +1,30 @@
+## @file
+#  Publish the v2 protocol after the v2 binary dispatches.
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION = 0x00010005
+  BASE_NAME   = OneCryptoLoaderV2Dxe
+  FILE_GUID   = 158AB22D-E5B9-4D8A-98BD-35214B4619A8
+  MODULE_TYPE = DXE_DRIVER
+  ENTRY_POINT = OneCryptoLoaderEntry
+
+[Sources]
+  OneCryptoLoaderDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  CryptoPkg/CryptoPkg.dec
+  OneCryptoPkg/OneCryptoPkg.dec
+
+[LibraryClasses]
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+
+[Protocols]
+  gOneCryptoV2PrivateProtocolGuid ## CONSUMES
+  gOneCryptoV2ProtocolGuid        ## PRODUCES
+
+[Depex]
+  gOneCryptoV2PrivateProtocolGuid

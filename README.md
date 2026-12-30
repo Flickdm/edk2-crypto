@@ -14,7 +14,8 @@ If you are interested in using crypto in a production UEFI platform, please see
 The consuming edk2 `CryptoPkg` owns the public AgileCryptLib header, class and algorithm
 GUIDs. `OpensslPkg` implements it. `MbedTlsPkg` contains the existing Mbed
 TLS BaseCryptLib implementation, not an AgileCryptLib provider. There is
-no OneCrypto protocol or binary dependency.
+no OneCrypto dependency for direct-source consumers. For a shared DXE provider,
+see [OneCrypto v2](OneCryptoPkg/Readme.md).
 
 Use edk2 contract revision `9bc7d8bb9abe2b6fe6489f73ab7b5282eff4dc41` or a descendant.
 From the consuming edk2 root:

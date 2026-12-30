@@ -1,0 +1,30 @@
+## @file
+#  DXE-only OneCrypto v2 producer.
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION = 0x00010005
+  BASE_NAME   = OneCryptoBinV2Dxe
+  FILE_GUID   = B4E86DC1-757B-4C9C-A0E2-F77E931B3B4B
+  MODULE_TYPE = DXE_DRIVER
+  ENTRY_POINT = OneCryptoBinEntry
+
+[Sources]
+  OneCryptoBinDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  CryptoPkg/CryptoPkg.dec
+  OneCryptoPkg/OneCryptoPkg.dec
+
+[LibraryClasses]
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+  AgileCryptLib
+
+[Protocols]
+  gOneCryptoV2PrivateProtocolGuid ## PRODUCES
+
+[Depex]
+  TRUE

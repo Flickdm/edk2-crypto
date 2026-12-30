@@ -106,6 +106,7 @@
         "AcceptableDependencies": [
             "MdePkg/MdePkg.dec",
             "OpensslPkg/OpensslPkg.dec",
+            "OneCryptoPkg/OneCryptoPkg.dec",
             "CryptoPkg/CryptoPkg.dec",
             "MdeModulePkg/MdeModulePkg.dec",
             "UnitTestFrameworkPkg/UnitTestFrameworkPkg.dec"
