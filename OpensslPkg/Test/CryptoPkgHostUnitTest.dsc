@@ -62,9 +62,9 @@
 !if $(CRYPTO_TEST_TYPE) IN "MBEDTLS"
   OpensslPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibHostMbedTls.inf {
     <LibraryClasses>
-      BaseCryptLib|CryptoPkg/Library/BaseCryptLibMbedTls/UnitTestHostBaseCryptLib.inf
+      BaseCryptLib|MbedTlsPkg/Library/BaseCryptLib/UnitTestHostBaseCryptLib.inf
       OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibSm3.inf
-      MbedTlsLib|CryptoPkg/Library/MbedTlsLib/MbedTlsLib.inf
+      MbedTlsLib|MbedTlsPkg/Library/MbedTlsLib/MbedTlsLib.inf
   }
 !endif
 

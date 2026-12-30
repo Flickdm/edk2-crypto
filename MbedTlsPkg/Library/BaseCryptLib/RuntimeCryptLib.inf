@@ -71,6 +71,7 @@
 [Packages]
   MdePkg/MdePkg.dec
   CryptoPkg/CryptoPkg.dec
+  MbedTlsPkg/MbedTlsPkg.dec
   OpensslPkg/OpensslPkg.dec
 
 [LibraryClasses]

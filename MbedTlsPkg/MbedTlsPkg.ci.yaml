@@ -1,0 +1,43 @@
+## @file
+# CI configuration for MbedTlsPkg
+#
+# Copyright (c) Microsoft Corporation
+# Copyright (c) 2020 - 2022, Intel Corporation. All rights reserved.<BR>
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+{
+    "EccCheck": {
+        "ExceptionList": [
+            "8001",
+            "IsLeap",
+            "8001",
+            "OBJ_get0_data",
+            "8001",
+            "OBJ_length",
+            "5005",
+            "X509PopCertificate"
+        ],
+        "IgnoreFiles": [
+            "Library/MbedTlsLib/mbedtls",
+            "Library/MbedTlsLib/EcSm2Null.c",
+            "Library/MbedTlsLib/CrtWrapper.c",
+            "Library/MbedTlsLib/Include/mbedtls/mbedtls_config.h",
+            "Library/BaseCryptLib/SysCall"
+        ]
+    },
+    "DscCompleteCheck": {
+        "DscPath": "../CryptoPkg/CryptoPkg.dsc",
+        "IgnoreInf": []
+    },
+    "DependencyCheck": {
+        "AcceptableDependencies": [
+            "MdePkg/MdePkg.dec",
+            "MbedTlsPkg/MbedTlsPkg.dec",
+            "CryptoPkg/CryptoPkg.dec",
+            "OpensslPkg/OpensslPkg.dec"
+        ]
+    },
+    "SpellCheck": {
+        "skip": true
+    }
+}

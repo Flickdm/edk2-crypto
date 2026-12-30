@@ -14,7 +14,7 @@
 [Defines]
   INF_VERSION                    = 0x00010005
   BASE_NAME                      = BaseCryptLib
-  FILE_GUID                      = 693C5308-AF95-4CE5-ADE9-CA011C2FC642
+  FILE_GUID                      = 9DD60CFE-9D05-41E2-8B9E-958E2A4C1913
   MODULE_TYPE                    = DXE_DRIVER
   VERSION_STRING                 = 1.0
   LIBRARY_CLASS                  = BaseCryptLib|DXE_DRIVER DXE_CORE UEFI_APPLICATION UEFI_DRIVER
@@ -25,8 +25,8 @@
   Hash/CryptSha1.c
   Hash/CryptSha256.c
   Hash/CryptSha512.c
-  Hash/CryptParallelHashNull.c
   Hash/CryptSm3.c
+  Hash/CryptParallelHashNull.c
   Hmac/CryptHmac.c
   Kdf/CryptHkdf.c
   Cipher/CryptAes.c
@@ -37,8 +37,8 @@
   Pk/CryptPkcs1Oaep.c
   Pk/CryptPkcs5Pbkdf2.c
   Pk/CryptPkcs7Sign.c
-  Pk/CryptPkcs7Encrypt.c
-  Pk/CryptPkcs7Decrypt.c
+  Pk/CryptPkcs7EncryptNull.c
+  Pk/CryptPkcs7DecryptNull.c
   Pk/CryptPkcs7VerifyCommon.c
   Pk/CryptPkcs7VerifyBase.c
   Pk/CryptPkcs7VerifyEku.c
@@ -46,24 +46,19 @@
   Pk/CryptX509.c
   Pk/CryptAuthenticode.c
   Pk/CryptTs.c
+  Pem/CryptPem.c
   Pk/CryptRsaPss.c
   Pk/CryptRsaPssSign.c
-  Pk/CryptEcNull.c
-  Pk/CryptEdDsaNull.c
-  Pk/CryptMlDsaNull.c
-  Pk/CryptSlhDsaNull.c
-  Pem/CryptPem.c
   Bn/CryptBnNull.c
+  Pk/CryptEcNull.c
   Rand/CryptRand.c
-
   SysCall/CrtWrapper.c
-  SysCall/DummyOpensslSupport.c
-  SysCall/BaseMemAllocation.c
-  SysCall/TimerWrapper.c
+  SysCall/UnitTestHostCrtWrapper.c
 
 [Packages]
   MdePkg/MdePkg.dec
   CryptoPkg/CryptoPkg.dec
+  MbedTlsPkg/MbedTlsPkg.dec
   OpensslPkg/OpensslPkg.dec
 
 [LibraryClasses]
@@ -75,11 +70,8 @@
   MbedTlsLib
   OpensslLib
   PrintLib
-  IntrinsicLib
   RngLib
-  SynchronizationLib
-[Protocols]
-  gEfiMpServiceProtocolGuid
+
 #
 # Remove these [BuildOptions] after this library is cleaned up
 #

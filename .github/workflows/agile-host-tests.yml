@@ -5,6 +5,7 @@ on:
       - 'CryptoPkg/**'
       - 'AgileCryptPkg/**'
       - 'OpensslPkg/**'
+      - 'MbedTlsPkg/**'
       - '.github/workflows/agile-host-tests.yml'
   workflow_dispatch:
 

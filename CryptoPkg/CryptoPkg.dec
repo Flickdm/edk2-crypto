@@ -22,10 +22,6 @@
 
 [Includes.Common.Private]
   Private
-  Library/MbedTlsLib/Include
-  Library/MbedTlsLib/mbedtls/include
-  Library/MbedTlsLib/mbedtls/include/mbedtls
-  Library/MbedTlsLib/mbedtls/library
 
 [LibraryClasses]
   ##  @libraryclass  Provides basic library functions for cryptographic primitives.
@@ -41,8 +37,6 @@
   HashApiLib|Include/Library/HashApiLib.h
 
 [LibraryClasses.common.Private]
-  MbedTlsLib|Private/Library/MbedTlsLib.h
-
   ##  @libraryclass  Provides compiler intrinsic functions required to link openssl project.
   #
   InstrinsicLib|Private/Library/IntrinsicLib.h

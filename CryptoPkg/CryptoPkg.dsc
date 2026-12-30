@@ -380,14 +380,14 @@
   OpensslPkg/Library/BaseCryptLib/PeiCryptLib.inf
   OpensslPkg/Library/BaseCryptLib/SmmCryptLib.inf
   OpensslPkg/Library/BaseCryptLib/RuntimeCryptLib.inf
-  CryptoPkg/Library/BaseCryptLibMbedTls/BaseCryptLib.inf
-  CryptoPkg/Library/BaseCryptLibMbedTls/SecCryptLib.inf
-  CryptoPkg/Library/BaseCryptLibMbedTls/PeiCryptLib.inf
-  CryptoPkg/Library/BaseCryptLibMbedTls/SmmCryptLib.inf
-  CryptoPkg/Library/BaseCryptLibMbedTls/RuntimeCryptLib.inf
-  CryptoPkg/Library/BaseCryptLibMbedTls/TestBaseCryptLib.inf
-  CryptoPkg/Library/MbedTlsLib/MbedTlsLib.inf
-  CryptoPkg/Library/MbedTlsLib/MbedTlsLibFull.inf
+  MbedTlsPkg/Library/BaseCryptLib/BaseCryptLib.inf
+  MbedTlsPkg/Library/BaseCryptLib/SecCryptLib.inf
+  MbedTlsPkg/Library/BaseCryptLib/PeiCryptLib.inf
+  MbedTlsPkg/Library/BaseCryptLib/SmmCryptLib.inf
+  MbedTlsPkg/Library/BaseCryptLib/RuntimeCryptLib.inf
+  MbedTlsPkg/Library/BaseCryptLib/TestBaseCryptLib.inf
+  MbedTlsPkg/Library/MbedTlsLib/MbedTlsLib.inf
+  MbedTlsPkg/Library/MbedTlsLib/MbedTlsLibFull.inf
   CryptoPkg/Library/BaseCryptLibNull/BaseCryptLibNull.inf
   CryptoPkg/Library/IntrinsicLib/IntrinsicLib.inf
   OpensslPkg/Library/TlsLib/TlsLib.inf
@@ -511,8 +511,8 @@
         FILE_GUID = $(MBED_PEI_MIN_GUID)
       !endif
     <LibraryClasses>
-      BaseCryptLib|CryptoPkg/Library/BaseCryptLibMbedTls/PeiCryptLib.inf
-      MbedTlsLib|CryptoPkg/Library/MbedTlsLib/MbedTlsLib.inf
+      BaseCryptLib|MbedTlsPkg/Library/BaseCryptLib/PeiCryptLib.inf
+      MbedTlsLib|MbedTlsPkg/Library/MbedTlsLib/MbedTlsLib.inf
   }
 
 [Components.AARCH64]
@@ -526,8 +526,8 @@
         FILE_GUID = $(MBED_PEI_MIN_GUID)
       !endif
     <LibraryClasses>
-      BaseCryptLib|CryptoPkg/Library/BaseCryptLibMbedTls/PeiCryptLib.inf
-      MbedTlsLib|CryptoPkg/Library/MbedTlsLib/MbedTlsLib.inf
+      BaseCryptLib|MbedTlsPkg/Library/BaseCryptLib/PeiCryptLib.inf
+      MbedTlsLib|MbedTlsPkg/Library/MbedTlsLib/MbedTlsLib.inf
       PeiServicesTablePointerLib|ArmPkg/Library/PeiServicesTablePointerLib/PeiServicesTablePointerLib.inf
   }
 !endif
@@ -731,8 +731,8 @@
         FILE_GUID = $(MBED_DXE_MIN_GUID)
       !endif
     <LibraryClasses>
-      BaseCryptLib|CryptoPkg/Library/BaseCryptLibMbedTls/BaseCryptLib.inf
-      MbedTlsLib|CryptoPkg/Library/MbedTlsLib/MbedTlsLib.inf
+      BaseCryptLib|MbedTlsPkg/Library/BaseCryptLib/BaseCryptLib.inf
+      MbedTlsLib|MbedTlsPkg/Library/MbedTlsLib/MbedTlsLib.inf
       TlsLib|CryptoPkg/Library/TlsLibNull/TlsLibNull.inf
   }
 
@@ -747,8 +747,8 @@
         FILE_GUID = $(MBED_SMM_MIN_GUID)
       !endif
     <LibraryClasses>
-      BaseCryptLib|CryptoPkg/Library/BaseCryptLibMbedTls/SmmCryptLib.inf
-      MbedTlsLib|CryptoPkg/Library/MbedTlsLib/MbedTlsLib.inf
+      BaseCryptLib|MbedTlsPkg/Library/BaseCryptLib/SmmCryptLib.inf
+      MbedTlsLib|MbedTlsPkg/Library/MbedTlsLib/MbedTlsLib.inf
   }
 !endif
 

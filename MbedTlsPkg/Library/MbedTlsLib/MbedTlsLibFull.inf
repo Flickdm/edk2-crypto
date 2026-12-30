@@ -8,8 +8,8 @@
 
 [Defines]
   INF_VERSION                    = 0x00010005
-  BASE_NAME                      = MbedTlsLib
-  FILE_GUID                      = BB8E7D92-3E14-4907-A890-B28C7A0A1931
+  BASE_NAME                      = MbedTlsLibFull
+  FILE_GUID                      = BE9B7BBC-F003-4D88-A7E3-EB73E951F5BF
   MODULE_TYPE                    = BASE
   VERSION_STRING                 = 1.0
   LIBRARY_CLASS                  = MbedTlsLib
@@ -31,7 +31,11 @@
   mbedtls/library/debug.c
   mbedtls/library/des.c
   mbedtls/library/dhm.c
-  EcSm2Null.c
+  mbedtls/library/ecdh.c
+  mbedtls/library/ecdsa.c
+  mbedtls/library/ecjpake.c
+  mbedtls/library/ecp.c
+  mbedtls/library/ecp_curves.c
   mbedtls/library/error.c
   mbedtls/library/gcm.c
   mbedtls/library/hkdf.c
@@ -88,6 +92,7 @@
 [Packages]
   MdePkg/MdePkg.dec
   CryptoPkg/CryptoPkg.dec
+  MbedTlsPkg/MbedTlsPkg.dec
   OpensslPkg/OpensslPkg.dec
 
 [LibraryClasses]
@@ -104,7 +109,7 @@
   # warning C4245: '=': conversion from 'int' to 'mbedtls_mpi_uint', signed/unsigned mismatch
   # warning C4310: cast truncates constant value
   # warning C4204: nonstandard extension used
-  # warning C4389: '==': signed/unsigned mismatch
+  # warning C4389: signed/unsigned mismatch
   # /U_WIN32     : Avoid redfineded with WIN API
   #
   MSFT:*_*_IA32_CC_FLAGS   = /U_WIN32 /DEFI32 /wd4244 /wd4132 /wd4245 /wd4310 /wd4204 /wd4389

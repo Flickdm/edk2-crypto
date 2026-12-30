@@ -20,7 +20,7 @@ provides the smallest overall firmware overhead.
 # Public Library Classes
 
 * **BaseCryptLib**        - Provides cryptographic primitives. OpensslPkg and
-                            the existing CryptoPkg Mbed TLS provider are alternatives.
+                            MbedTlsPkg provide alternative implementations.
 * **TlsLib**              - Provides TLS library functions for EFI TLS protocol.
 * **HashApiLib**          - Provides Unified API for different hash implementations.
 
