@@ -13,13 +13,13 @@ Both planned models use the same `AgileCryptLib` calls. The platform selects
 the library instance in its DSC.
 
 - **Source (submodule):** Pin edk2-crypto as a submodule and build the
-  OpenSSL-backed CryptoPkg instance from source. Validate the implementation
+  OpensslPkg instance from source. Validate the implementation
   with host-based unit tests before integrating OneCrypto.
 - **Binary (recommended):** Link that same implementation into OneCryptoBin.
   Firmware callers use `AgileCryptLibOnOneCrypto` to reach the binary through
   the later OneCrypto v2 protocol. This header does not define that ABI.
 
-The [source prototype](../CryptoPkg/Library/AgileCryptLib/Readme.md) supports hash operations
+The [source prototype](../OpensslPkg/Library/AgileCryptLib/Readme.md) supports hash operations
 and CMS and Authenticode verification in host tests. It does not provide a
 production library instance, add OneCrypto, or change existing firmware
 library bindings.

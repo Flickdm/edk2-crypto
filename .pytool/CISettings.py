@@ -43,7 +43,7 @@ class Settings(
         """return iterable of edk2 packages supported by this build.
         These should be edk2 workspace relative paths"""
 
-        return ("CryptoPkg", "AgileCryptPkg")
+        return ("CryptoPkg", "AgileCryptPkg", "OpensslPkg")
 
     def GetArchitecturesSupported(self):
         """return iterable of edk2 architectures supported by this build"""
@@ -118,7 +118,7 @@ class Settings(
         If no RequiredSubmodules return an empty iterable
         """
         rs = []
-        rs.append(RequiredSubmodule("CryptoPkg/Library/OpensslLib/openssl", False))
+        rs.append(RequiredSubmodule("OpensslPkg/Library/OpensslLib/openssl", False))
         rs.append(RequiredSubmodule("CryptoPkg/Library/MbedTlsLib/mbedtls", False))
         return rs
 

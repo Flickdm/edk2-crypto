@@ -129,7 +129,7 @@
   DebugPrintErrorLevelLib|MdePkg/Library/BaseDebugPrintErrorLevelLib/BaseDebugPrintErrorLevelLib.inf
   OemHookStatusCodeLib|MdeModulePkg/Library/OemHookStatusCodeLibNull/OemHookStatusCodeLibNull.inf
   HashApiLib|CryptoPkg/Library/BaseHashApiLib/BaseHashApiLib.inf
-  OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLib.inf
+  OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLib.inf
   IntrinsicLib|CryptoPkg/Library/IntrinsicLib/IntrinsicLib.inf
 
 [LibraryClasses.IA32, LibraryClasses.X64, LibraryClasses.AARCH64]
@@ -139,7 +139,7 @@
   ArmLib|MdePkg/Library/ArmLib/ArmBaseLib.inf
 
 [LibraryClasses.common.SEC]
-  BaseCryptLib|CryptoPkg/Library/BaseCryptLib/SecCryptLib.inf
+  BaseCryptLib|OpensslPkg/Library/BaseCryptLib/SecCryptLib.inf
   TlsLib|CryptoPkg/Library/TlsLibNull/TlsLibNull.inf
 
 [LibraryClasses.common.PEIM]
@@ -150,7 +150,7 @@
   HobLib|MdePkg/Library/PeiHobLib/PeiHobLib.inf
   PcdLib|MdePkg/Library/PeiPcdLib/PeiPcdLib.inf
   ReportStatusCodeLib|MdeModulePkg/Library/PeiReportStatusCodeLib/PeiReportStatusCodeLib.inf
-  BaseCryptLib|CryptoPkg/Library/BaseCryptLib/PeiCryptLib.inf
+  BaseCryptLib|OpensslPkg/Library/BaseCryptLib/PeiCryptLib.inf
   TlsLib|CryptoPkg/Library/TlsLibNull/TlsLibNull.inf
 
 [LibraryClasses.IA32.PEIM, LibraryClasses.X64.PEIM]
@@ -163,8 +163,8 @@
   MemoryAllocationLib|MdePkg/Library/UefiMemoryAllocationLib/UefiMemoryAllocationLib.inf
   ReportStatusCodeLib|MdeModulePkg/Library/DxeReportStatusCodeLib/DxeReportStatusCodeLib.inf
   PcdLib|MdePkg/Library/DxePcdLib/DxePcdLib.inf
-  BaseCryptLib|CryptoPkg/Library/BaseCryptLib/BaseCryptLib.inf
-  TlsLib|CryptoPkg/Library/TlsLib/TlsLib.inf
+  BaseCryptLib|OpensslPkg/Library/BaseCryptLib/BaseCryptLib.inf
+  TlsLib|OpensslPkg/Library/TlsLib/TlsLib.inf
 
 [LibraryClasses.common.DXE_SMM_DRIVER]
   UefiDriverEntryPoint|MdePkg/Library/UefiDriverEntryPoint/UefiDriverEntryPoint.inf
@@ -174,11 +174,11 @@
   MemoryAllocationLib|MdePkg/Library/SmmMemoryAllocationLib/SmmMemoryAllocationLib.inf
   ReportStatusCodeLib|MdeModulePkg/Library/SmmReportStatusCodeLib/SmmReportStatusCodeLib.inf
   PcdLib|MdePkg/Library/DxePcdLib/DxePcdLib.inf
-  BaseCryptLib|CryptoPkg/Library/BaseCryptLib/SmmCryptLib.inf
+  BaseCryptLib|OpensslPkg/Library/BaseCryptLib/SmmCryptLib.inf
   TlsLib|CryptoPkg/Library/TlsLibNull/TlsLibNull.inf
 
 [LibraryClasses.common.MM_STANDALONE]
-  BaseCryptLib|CryptoPkg/Library/BaseCryptLib/SmmCryptLib.inf
+  BaseCryptLib|OpensslPkg/Library/BaseCryptLib/SmmCryptLib.inf
   MmServicesTableLib|MdePkg/Library/StandaloneMmServicesTableLib/StandaloneMmServicesTableLib.inf
   StandaloneMmDriverEntryPoint|MdePkg/Library/StandaloneMmDriverEntryPoint/StandaloneMmDriverEntryPoint.inf
   TlsLib|CryptoPkg/Library/TlsLibNull/TlsLibNull.inf
@@ -337,32 +337,32 @@
   #
   # Target based unit tests
   #
-  CryptoPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibShell.inf {
+  OpensslPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibShell.inf {
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibFull.inf
-      BaseCryptLib|CryptoPkg/Library/BaseCryptLib/BaseCryptLib.inf
-      TlsLib|CryptoPkg/Library/TlsLib/TlsLib.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibFull.inf
+      BaseCryptLib|OpensslPkg/Library/BaseCryptLib/BaseCryptLib.inf
+      TlsLib|OpensslPkg/Library/TlsLib/TlsLib.inf
   }
 
 [Components.IA32, Components.X64, Components.AARCH64]
-  CryptoPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibShell.inf {
+  OpensslPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibShell.inf {
     <Defines>
       FILE_GUID = B91B9A95-4D52-4501-A98F-A1711C14ED93
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibFullAccel.inf
-      BaseCryptLib|CryptoPkg/Library/BaseCryptLib/BaseCryptLib.inf
-      TlsLib|CryptoPkg/Library/TlsLib/TlsLib.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibFullAccel.inf
+      BaseCryptLib|OpensslPkg/Library/BaseCryptLib/BaseCryptLib.inf
+      TlsLib|OpensslPkg/Library/TlsLib/TlsLib.inf
     <BuildOptions>
       MSFT:*_*_*_DLINK_FLAGS     = /ALIGN:4096
       CLANGPDB: *_*_*_DLINK_FLAGS = /ALIGN:4096
   }
 
 [Components.RISCV64]
-  CryptoPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibShell.inf {
+  OpensslPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibShell.inf {
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLib.inf
-      BaseCryptLib|CryptoPkg/Library/BaseCryptLib/BaseCryptLib.inf
-      TlsLib|CryptoPkg/Library/TlsLib/TlsLib.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLib.inf
+      BaseCryptLib|OpensslPkg/Library/BaseCryptLib/BaseCryptLib.inf
+      TlsLib|OpensslPkg/Library/TlsLib/TlsLib.inf
   }
 !endif
 
@@ -374,11 +374,12 @@
   #
   # Build verification of all library instances
   #
-  CryptoPkg/Library/BaseCryptLib/BaseCryptLib.inf
-  CryptoPkg/Library/BaseCryptLib/SecCryptLib.inf
-  CryptoPkg/Library/BaseCryptLib/PeiCryptLib.inf
-  CryptoPkg/Library/BaseCryptLib/SmmCryptLib.inf
-  CryptoPkg/Library/BaseCryptLib/RuntimeCryptLib.inf
+  OpensslPkg/Library/AgileCryptLib/AgileCryptLib.inf
+  OpensslPkg/Library/BaseCryptLib/BaseCryptLib.inf
+  OpensslPkg/Library/BaseCryptLib/SecCryptLib.inf
+  OpensslPkg/Library/BaseCryptLib/PeiCryptLib.inf
+  OpensslPkg/Library/BaseCryptLib/SmmCryptLib.inf
+  OpensslPkg/Library/BaseCryptLib/RuntimeCryptLib.inf
   CryptoPkg/Library/BaseCryptLibMbedTls/BaseCryptLib.inf
   CryptoPkg/Library/BaseCryptLibMbedTls/SecCryptLib.inf
   CryptoPkg/Library/BaseCryptLibMbedTls/PeiCryptLib.inf
@@ -389,13 +390,13 @@
   CryptoPkg/Library/MbedTlsLib/MbedTlsLibFull.inf
   CryptoPkg/Library/BaseCryptLibNull/BaseCryptLibNull.inf
   CryptoPkg/Library/IntrinsicLib/IntrinsicLib.inf
-  CryptoPkg/Library/TlsLib/TlsLib.inf
+  OpensslPkg/Library/TlsLib/TlsLib.inf
   CryptoPkg/Library/TlsLibNull/TlsLibNull.inf
-  CryptoPkg/Library/OpensslLib/OpensslLibCrypto.inf
-  CryptoPkg/Library/OpensslLib/OpensslLib.inf
-  CryptoPkg/Library/OpensslLib/OpensslLibFull.inf
-  CryptoPkg/Library/OpensslLib/OpensslLibFullLite.inf
-  CryptoPkg/Library/OpensslLib/OpensslLibSm3.inf
+  OpensslPkg/Library/OpensslLib/OpensslLibCrypto.inf
+  OpensslPkg/Library/OpensslLib/OpensslLib.inf
+  OpensslPkg/Library/OpensslLib/OpensslLibFull.inf
+  OpensslPkg/Library/OpensslLib/OpensslLibFullLite.inf
+  OpensslPkg/Library/OpensslLib/OpensslLibSm3.inf
   CryptoPkg/Library/BaseHashApiLib/BaseHashApiLib.inf
   CryptoPkg/Library/BaseCryptLibOnProtocolPpi/PeiCryptLib.inf
   CryptoPkg/Library/BaseCryptLibOnProtocolPpi/DxeCryptLib.inf
@@ -404,23 +405,23 @@
   #
   # Build verification of target-based unit tests
   #
-  CryptoPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibShell.inf {
+  OpensslPkg/Test/UnitTest/Library/BaseCryptLib/TestBaseCryptLibShell.inf {
     <LibraryClasses>
       UnitTestLib|UnitTestFrameworkPkg/Library/UnitTestLib/UnitTestLib.inf
       UnitTestPersistenceLib|UnitTestFrameworkPkg/Library/UnitTestPersistenceLibNull/UnitTestPersistenceLibNull.inf
       UnitTestResultReportLib|UnitTestFrameworkPkg/Library/UnitTestResultReportLib/UnitTestResultReportLibConOut.inf
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLib.inf
-      BaseCryptLib|CryptoPkg/Library/BaseCryptLib/BaseCryptLib.inf
-      TlsLib|CryptoPkg/Library/TlsLib/TlsLib.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLib.inf
+      BaseCryptLib|OpensslPkg/Library/BaseCryptLib/BaseCryptLib.inf
+      TlsLib|OpensslPkg/Library/TlsLib/TlsLib.inf
   }
 
 [Components.IA32, Components.X64, Components.AARCH64]
   #
   # Build verification of IA32/X64/AARCH64 specific libraries
   #
-  CryptoPkg/Library/OpensslLib/OpensslLibAccel.inf
-  CryptoPkg/Library/OpensslLib/OpensslLibFullAccel.inf
-  CryptoPkg/Library/OpensslLib/OpensslLibFullAccelLite.inf
+  OpensslPkg/Library/OpensslLib/OpensslLibAccel.inf
+  OpensslPkg/Library/OpensslLib/OpensslLibFullAccel.inf
+  OpensslPkg/Library/OpensslLib/OpensslLibFullAccelLite.inf
 !endif
 
 #
@@ -436,7 +437,7 @@
     <Defines>
       FILE_GUID = $(PEI_CRYPTO_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibCrypto.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibCrypto.inf
   }
   #
   # CryptoPei with OpensslLib instance without EC services
@@ -445,7 +446,7 @@
     <Defines>
       FILE_GUID = $(PEI_STD_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLib.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLib.inf
   }
 [Components.IA32, Components.X64, Components.AARCH64]
   #
@@ -455,7 +456,7 @@
     <Defines>
       FILE_GUID = $(PEI_FULL_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibFull.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibFull.inf
   }
 
 [Components.IA32, Components.X64, Components.AARCH64]
@@ -467,7 +468,7 @@
     <Defines>
       FILE_GUID = $(PEI_STD_ACCEL_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibAccel.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibAccel.inf
     <BuildOptions>
       MSFT:*_*_IA32_DLINK_FLAGS = /ALIGN:64
       MSFT:*_*_IA32_DLINK_XIPFLAGS = /ALIGN:64
@@ -485,7 +486,7 @@
     <Defines>
       FILE_GUID = $(PEI_FULL_ACCEL_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibFullAccel.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibFullAccel.inf
     <BuildOptions>
       MSFT:*_*_IA32_DLINK_FLAGS = /ALIGN:4096
       MSFT:*_*_IA32_DLINK_XIPFLAGS = /ALIGN:4096
@@ -544,7 +545,7 @@
     <Defines>
       FILE_GUID = $(DXE_CRYPTO_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibCrypto.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibCrypto.inf
       TlsLib|CryptoPkg/Library/TlsLibNull/TlsLibNull.inf
   }
   #
@@ -554,7 +555,7 @@
     <Defines>
       FILE_GUID = $(DXE_STD_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLib.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLib.inf
   }
 [Components.IA32, Components.X64, Components.AARCH64]
   #
@@ -564,7 +565,7 @@
     <Defines>
       FILE_GUID = $(DXE_FULL_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibFull.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibFull.inf
   }
 
 [Components.IA32, Components.X64, Components.AARCH64]
@@ -577,7 +578,7 @@
     <Defines>
       FILE_GUID = $(DXE_STD_ACCEL_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibAccel.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibAccel.inf
     <BuildOptions>
       MSFT:*_*_IA32_DLINK_FLAGS = /ALIGN:64
       MSFT:*_*_X64_DLINK_FLAGS  = /ALIGN:256
@@ -592,7 +593,7 @@
     <Defines>
       FILE_GUID = $(DXE_FULL_ACCEL_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibFullAccel.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibFullAccel.inf
     <BuildOptions>
       MSFT:*_*_IA32_DLINK_FLAGS = /ALIGN:4096
       MSFT:*_*_X64_DLINK_FLAGS  = /ALIGN:4096
@@ -607,7 +608,7 @@
     <Defines>
       FILE_GUID = $(SMM_CRYPTO_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibCrypto.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibCrypto.inf
   }
   #
   # CryptoSmm with OpensslLib instance with no SSL services
@@ -616,7 +617,7 @@
     <Defines>
       FILE_GUID = $(SMM_STD_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLib.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLib.inf
   }
   #
   # CryptoSmm with OpensslLib instance with no all services
@@ -625,7 +626,7 @@
     <Defines>
       FILE_GUID = $(SMM_FULL_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibFull.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibFull.inf
   }
   #
   # CryptoSmm with IA32/X64/AARCH64 performance optimized OpensslLib instance with no EC services
@@ -635,7 +636,7 @@
     <Defines>
       FILE_GUID = $(SMM_STD_ACCEL_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibAccel.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibAccel.inf
     <BuildOptions>
       MSFT:*_*_IA32_DLINK_FLAGS = /ALIGN:64
       MSFT:*_*_X64_DLINK_FLAGS  = /ALIGN:256
@@ -650,7 +651,7 @@
     <Defines>
       FILE_GUID = $(SMM_FULL_ACCEL_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibFullAccel.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibFullAccel.inf
     <BuildOptions>
       MSFT:*_*_IA32_DLINK_FLAGS = /ALIGN:4096
       MSFT:*_*_X64_DLINK_FLAGS  = /ALIGN:4096
@@ -665,7 +666,7 @@
     <Defines>
       FILE_GUID = $(MM_STANDALONE_CRYPTO_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibCrypto.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibCrypto.inf
   }
   #
   # CryptoStandaloneMm with OpensslLib instance with no SSL services
@@ -674,7 +675,7 @@
     <Defines>
       FILE_GUID = $(MM_STANDALONE_STD_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLib.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLib.inf
   }
   #
   # CryptoStandaloneMm with OpensslLib instance with no all services
@@ -683,7 +684,7 @@
     <Defines>
       FILE_GUID = $(MM_STANDALONE_FULL_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibFull.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibFull.inf
   }
   #
   # CryptoStandaloneMm with IA32/X64/AARCH64 performance optimized OpensslLib instance with no EC services
@@ -693,7 +694,7 @@
     <Defines>
       FILE_GUID = $(MM_STANDALONE_STD_ACCEL_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibAccel.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibAccel.inf
     <BuildOptions>
       MSFT:*_*_IA32_DLINK_FLAGS = /ALIGN:64
       MSFT:*_*_X64_DLINK_FLAGS  = /ALIGN:256
@@ -708,7 +709,7 @@
     <Defines>
       FILE_GUID = $(MM_STANDALONE_FULL_ACCEL_GUID)
     <LibraryClasses>
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibFullAccel.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibFullAccel.inf
     <BuildOptions>
       MSFT:*_*_IA32_DLINK_FLAGS = /ALIGN:4096
       MSFT:*_*_X64_DLINK_FLAGS  = /ALIGN:4096

@@ -1,0 +1,42 @@
+## @file
+#  Host-based unit tests for the AgileCryptLib source prototype.
+#
+#  Copyright (c) Microsoft Corporation.
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = AgileCryptLibUnitTestHost
+  FILE_GUID      = 85AB18CF-AFB4-46D3-BD3E-C433A578CBE2
+  MODULE_TYPE    = HOST_APPLICATION
+  VERSION_STRING = 0.1
+
+[Sources]
+  AgileCryptHashTests.c
+  AgileCryptVerifyTests.c
+  AgileSignatureFixtures.h
+
+[Packages]
+  MdePkg/MdePkg.dec
+  CryptoPkg/CryptoPkg.dec
+  OpensslPkg/OpensslPkg.dec
+  AgileCryptPkg/AgileCryptPkg.dec
+  UnitTestFrameworkPkg/UnitTestFrameworkPkg.dec
+
+[LibraryClasses]
+  AgileCryptLib
+  BaseCryptLib
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  MemoryAllocationLib
+  OpensslLib
+  CmockaLib
+
+[Guids]
+  gEfiHashAlgorithmSha1Guid
+  gEfiHashAlgorithmSha256Guid
+  gEfiHashAlgorithmSha384Guid
+  gEfiHashAlgorithmSha512Guid
+  gAgileCryptHashAlgorithmSm3Guid

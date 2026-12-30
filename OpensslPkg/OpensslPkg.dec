@@ -1,0 +1,29 @@
+## @file
+#  OpensslPkg package declarations.
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  DEC_SPECIFICATION = 0x00010005
+  PACKAGE_NAME      = OpensslPkg
+  PACKAGE_GUID      = 8823c3fc-32ca-4275-990a-8485f87e3c8c
+  PACKAGE_VERSION   = 1.0
+
+## The Mbed TLS provider also uses the firmware CRT and OpenSSL SM3 headers.
+[Includes]
+  Library/Include
+  Library/OpensslLib/openssl/include
+  Library/OpensslLib/OpensslGen/include
+
+[Includes.Common.Private]
+  Private
+  Library/OpensslLib/openssl
+  Library/OpensslLib/OpensslGen
+  Library/OpensslLib/openssl/providers/common/include
+  Library/OpensslLib/openssl/providers/fips/include
+  Library/OpensslLib/openssl/providers/implementations/include
+  Library/OpensslLib/OpensslGen/providers/common/include
+
+[LibraryClasses.Common.Private]
+  OpensslLib|Private/Library/OpensslLib.h

@@ -19,14 +19,12 @@ provides the smallest overall firmware overhead.
 
 # Public Library Classes
 
-* **BaseCryptLib**        - Provides library functions based on OpenSSL for
-                            cryptographic primitives.
-* **BaseCryptLibMbedTls** - Provides library functions based on MbedTLS for
-                            cryptographic primitives.
+* **BaseCryptLib**        - Provides cryptographic primitives. OpensslPkg and
+                            the existing CryptoPkg Mbed TLS provider are alternatives.
 * **TlsLib**              - Provides TLS library functions for EFI TLS protocol.
 * **HashApiLib**          - Provides Unified API for different hash implementations.
-* **AgileCryptLib**       - Declared by AgileCryptPkg for algorithm-agile operations for new consumers.
 
+AgileCryptPkg declares the separate AgileCryptLib class for new consumers.
 See the [AgileCryptLib migration map](../AgileCryptPkg/AgileCryptLibMigration.md) for proposed
 deployment models, migration examples, and callers that remain on legacy APIs.
 
@@ -276,9 +274,9 @@ TLS services are not typically used in SEC.
 ```
 [LibraryClasses.common.SEC]
   HashApiLib|CryptoPkg/Library/BaseHashApiLib/BaseHashApiLib.inf
-  BaseCryptLib|CryptoPkg/Library/BaseCryptLib/SecCryptLib.inf
+  BaseCryptLib|OpensslPkg/Library/BaseCryptLib/SecCryptLib.inf
   TlsLib|CryptoPkg/Library/TlsLibNull/TlsLibNull.inf
-  OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLib.inf
+  OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLib.inf
   IntrinsicLib|CryptoPkg/Library/IntrinsicLib/IntrinsicLib.inf
 ```
 
@@ -292,9 +290,9 @@ TlsLib because TLS services are not typically used in PEI.
 ```
 [LibraryClasses.common.PEIM]
   HashApiLib|CryptoPkg/Library/BaseHashApiLib/BaseHashApiLib.inf
-  BaseCryptLib|CryptoPkg/Library/BaseCryptLib/PeiCryptLib.inf
+  BaseCryptLib|OpensslPkg/Library/BaseCryptLib/PeiCryptLib.inf
   TlsLib|CryptoPkg/Library/TlsLibNull/TlsLibNull.inf
-  OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLib.inf
+  OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLib.inf
   IntrinsicLib|CryptoPkg/Library/IntrinsicLib/IntrinsicLib.inf
 ```
 
@@ -309,9 +307,9 @@ library mappings. The CryptoPei module uses the static linking settings.
 [Components]
   CryptoPkg/Driver/CryptoPei.inf {
     <LibraryClasses>
-      BaseCryptLib|CryptoPkg/Library/BaseCryptLib/PeiCryptLib.inf
+      BaseCryptLib|OpensslPkg/Library/BaseCryptLib/PeiCryptLib.inf
       TlsLib|CryptoPkg/Library/TlsLibNull/TlsLibNull.inf
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLib.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLib.inf
       IntrinsicLib|CryptoPkg/Library/IntrinsicLib/IntrinsicLib.inf
   }
 ```
@@ -327,9 +325,9 @@ OpensslLib instance can be used.
 ```
 [LibraryClasses.common.DXE_DRIVER, LibraryClasses.common.UEFI_DRIVER, LibraryClasses.common.UEFI_APPLICATION]
   HashApiLib|CryptoPkg/Library/BaseHashApiLib/BaseHashApiLib.inf
-  BaseCryptLib|CryptoPkg/Library/BaseCryptLib/BaseCryptLib.inf
-  TlsLib|CryptoPkg/Library/TlsLib/TlsLib.inf
-  OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibFull.inf
+  BaseCryptLib|OpensslPkg/Library/BaseCryptLib/BaseCryptLib.inf
+  TlsLib|OpensslPkg/Library/TlsLib/TlsLib.inf
+  OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibFull.inf
   IntrinsicLib|CryptoPkg/Library/IntrinsicLib/IntrinsicLib.inf
 ```
 
@@ -345,9 +343,9 @@ settings.
 [Components]
   CryptoPkg/Driver/CryptoDxe.inf {
     <LibraryClasses>
-      BaseCryptLib|CryptoPkg/Library/BaseCryptLib/BaseCryptLib.inf
-      TlsLib|CryptoPkg/Library/TlsLib/TlsLib.inf
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLibFull.inf
+      BaseCryptLib|OpensslPkg/Library/BaseCryptLib/BaseCryptLib.inf
+      TlsLib|OpensslPkg/Library/TlsLib/TlsLib.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLibFull.inf
       IntrinsicLib|CryptoPkg/Library/IntrinsicLib/IntrinsicLib.inf
   }
 ```
@@ -362,9 +360,9 @@ TlsLib.
 ```
 [LibraryClasses.common.DXE_SMM_DRIVER]
   HashApiLib|CryptoPkg/Library/BaseHashApiLib/BaseHashApiLib.inf
-  BaseCryptLib|CryptoPkg/Library/BaseCryptLib/SmmCryptLib.inf
+  BaseCryptLib|OpensslPkg/Library/BaseCryptLib/SmmCryptLib.inf
   TlsLib|CryptoPkg/Library/TlsLibNull/TlsLibNull.inf
-  OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLib.inf
+  OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLib.inf
   IntrinsicLib|CryptoPkg/Library/IntrinsicLib/IntrinsicLib.inf
 ```
 
@@ -380,9 +378,9 @@ settings.
 [Components]
   CryptoPkg/Driver/CryptoSmm.inf {
     <LibraryClasses>
-      BaseCryptLib|CryptoPkg/Library/BaseCryptLib/SmmCryptLib.inf
+      BaseCryptLib|OpensslPkg/Library/BaseCryptLib/SmmCryptLib.inf
       TlsLib|CryptoPkg/Library/TlsLibNull/TlsLibNull.inf
-      OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLib.inf
+      OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLib.inf
       IntrinsicLib|CryptoPkg/Library/IntrinsicLib/IntrinsicLib.inf
   }
 ```
@@ -397,9 +395,9 @@ TlsLib because TLS services are not typically used at runtime.
 ```
 [LibraryClasses.common.DXE_RUNTIME_DRIVER]
   HashApiLib|CryptoPkg/Library/BaseHashApiLib/BaseHashApiLib.inf
-  BaseCryptLib|CryptoPkg/Library/BaseCryptLib/RuntimeCryptLib.inf
+  BaseCryptLib|OpensslPkg/Library/BaseCryptLib/RuntimeCryptLib.inf
   TlsLib|CryptoPkg/Library/TlsLibNull/TlsLibNull.inf
-  OpensslLib|CryptoPkg/Library/OpensslLib/OpensslLib.inf
+  OpensslLib|OpensslPkg/Library/OpensslLib/OpensslLib.inf
   IntrinsicLib|CryptoPkg/Library/IntrinsicLib/IntrinsicLib.inf
 ```
 
