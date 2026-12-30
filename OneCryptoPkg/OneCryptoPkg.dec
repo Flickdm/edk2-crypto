@@ -1,0 +1,13 @@
+## @file
+#  OneCrypto DXE binary interfaces.
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  DEC_SPECIFICATION = 0x00010005
+  PACKAGE_NAME      = OneCryptoPkg
+  PACKAGE_GUID      = C3D0428A-32A5-4F66-AD87-217F87D5FD36
+  PACKAGE_VERSION   = 2.0
+
+[Protocols]
+  gOneCryptoV2PrivateProtocolGuid = { 0xe44211e3, 0xba82, 0x41e9, { 0x88, 0xaf, 0x2a, 0x48, 0xf4, 0x79, 0x2f, 0x65 } }

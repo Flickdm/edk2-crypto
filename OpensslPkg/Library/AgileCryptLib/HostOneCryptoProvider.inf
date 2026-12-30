@@ -1,0 +1,51 @@
+## @file
+#  Link the real producer into the host process under distinct symbols.
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION   = 0x00010005
+  BASE_NAME     = HostOneCryptoProvider
+  FILE_GUID     = 986727FD-349C-45EB-A36C-14962709719D
+  MODULE_TYPE   = BASE
+  LIBRARY_CLASS = NULL|HOST_APPLICATION
+
+[Sources]
+  AgileAuthenticode.c
+  AgileCms.c
+  AgileHash.c
+  AgileInfo.c
+  AgileInfoCapabilities.c
+  AgileUnsupported.c
+  AgileX509.c
+  ../../../OneCryptoPkg/OneCryptoBin/OneCryptoBinDxe.c
+  ../../../OneCryptoPkg/OneCryptoLoaders/OneCryptoLoaderDxe.c
+  HostProviderNamespace.h
+
+[Packages]
+  MdePkg/MdePkg.dec
+  CryptoPkg/CryptoPkg.dec
+  OneCryptoPkg/OneCryptoPkg.dec
+  OpensslPkg/OpensslPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  MemoryAllocationLib
+  OpensslLib
+  UefiBootServicesTableLib
+
+[Guids]
+  gEfiHashAlgorithmSha1Guid
+  gEfiHashAlgorithmSha256Guid
+  gEfiHashAlgorithmSha384Guid
+  gEfiHashAlgorithmSha512Guid
+  gAgileCryptHashAlgorithmSm3Guid
+
+[Protocols]
+  gOneCryptoV2PrivateProtocolGuid ## PRODUCES
+  gOneCryptoV2ProtocolGuid ## PRODUCES
+
+[BuildOptions]
+  GCC:*_*_*_CC_FLAGS  = -include HostProviderNamespace.h
+  MSFT:*_*_*_CC_FLAGS = /FIHostProviderNamespace.h

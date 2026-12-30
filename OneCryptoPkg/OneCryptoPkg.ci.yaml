@@ -1,0 +1,22 @@
+## @file
+# CI configuration for OneCryptoPkg
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+{
+    "DependencyCheck": {
+        "AcceptableDependencies": [
+            "MdePkg/MdePkg.dec",
+            "CryptoPkg/CryptoPkg.dec",
+            "OneCryptoPkg/OneCryptoPkg.dec"
+        ],
+        "AcceptableDependencies-HOST_APPLICATION": [
+            "CryptoPkg/CryptoPkg.dec",
+            "OpensslPkg/OpensslPkg.dec",
+            "UnitTestFrameworkPkg/UnitTestFrameworkPkg.dec"
+        ]
+    },
+    "DscCompleteCheck": {
+        "DscPath": "../OpensslPkg/Test/CryptoProviders.dsc",
+        "IgnoreInf": []
+    }
+}
