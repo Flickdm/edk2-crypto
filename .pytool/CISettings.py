@@ -43,7 +43,7 @@ class Settings(
         """return iterable of edk2 packages supported by this build.
         These should be edk2 workspace relative paths"""
 
-        return ("CryptoPkg",)
+        return ("OpensslPkg", "MbedTlsPkg")
 
     def GetArchitecturesSupported(self):
         """return iterable of edk2 architectures supported by this build"""
@@ -118,8 +118,8 @@ class Settings(
         If no RequiredSubmodules return an empty iterable
         """
         rs = []
-        rs.append(RequiredSubmodule("CryptoPkg/Library/OpensslLib/openssl", False))
-        rs.append(RequiredSubmodule("CryptoPkg/Library/MbedTlsLib/mbedtls", False))
+        rs.append(RequiredSubmodule("OpensslPkg/Library/OpensslLib/openssl", False))
+        rs.append(RequiredSubmodule("MbedTlsPkg/Library/MbedTlsLib/mbedtls", False))
         return rs
 
     def GetName(self):
@@ -129,8 +129,9 @@ class Settings(
         return [
             {
                 "Path": "EDK2",
-                "Url": "https://github.com/tianocore/edk2.git",
-                "Branch": "master"
+                "Url": "https://github.com/Flickdm/edk2.git",
+                "Branch": "poc/agile-crypto-contracts",
+                "Commit": "9bc7d8bb9abe2b6fe6489f73ab7b5282eff4dc41"
             }
         ]
 
