@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'CryptoPkg/**'
+      - 'AgileCryptPkg/**'
       - '.github/workflows/agile-host-tests.yml'
   workflow_dispatch:
 

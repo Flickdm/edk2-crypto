@@ -26,6 +26,7 @@
 [Packages]
   MdePkg/MdePkg.dec
   CryptoPkg/CryptoPkg.dec
+  AgileCryptPkg/AgileCryptPkg.dec
 
 [LibraryClasses]
   BaseLib

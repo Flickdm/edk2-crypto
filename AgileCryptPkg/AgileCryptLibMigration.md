@@ -1,8 +1,8 @@
 # AgileCryptLib migration map
 
-[AgileCryptLib.h](Include/Library/AgileCryptLib.h) defines a draft CryptoPkg
+[AgileCryptLib.h](Include/Library/AgileCryptLib.h) defines a draft AgileCryptPkg
 library class independent of how the implementation is delivered.
-[BaseCryptLib.h](Include/Library/BaseCryptLib.h) and the stock OpenSSL library
+[BaseCryptLib.h](../CryptoPkg/Include/Library/BaseCryptLib.h) and the stock OpenSSL library
 remain available for legacy consumers. Nothing in this map has been migrated
 yet. The examples come from the stock edk2
 [consumer tree at `09876a7a36`](https://github.com/tianocore/edk2/tree/09876a7a36445b4ee292264c069fb64ec8590a70).
@@ -19,7 +19,7 @@ the library instance in its DSC.
   Firmware callers use `AgileCryptLibOnOneCrypto` to reach the binary through
   the later OneCrypto v2 protocol. This header does not define that ABI.
 
-The [source prototype](Library/AgileCryptLib/Readme.md) supports hash operations
+The [source prototype](../CryptoPkg/Library/AgileCryptLib/Readme.md) supports hash operations
 and CMS and Authenticode verification in host tests. It does not provide a
 production library instance, add OneCrypto, or change existing firmware
 library bindings.

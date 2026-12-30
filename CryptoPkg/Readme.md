@@ -25,9 +25,9 @@ provides the smallest overall firmware overhead.
                             cryptographic primitives.
 * **TlsLib**              - Provides TLS library functions for EFI TLS protocol.
 * **HashApiLib**          - Provides Unified API for different hash implementations.
-* **AgileCryptLib**       - Defines algorithm-agile operations for new consumers.
+* **AgileCryptLib**       - Declared by AgileCryptPkg for algorithm-agile operations for new consumers.
 
-See the [AgileCryptLib migration map](AgileCryptLibMigration.md) for proposed
+See the [AgileCryptLib migration map](../AgileCryptPkg/AgileCryptLibMigration.md) for proposed
 deployment models, migration examples, and callers that remain on legacy APIs.
 
 # Private Library Classes
